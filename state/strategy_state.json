@@ -1,7 +1,7 @@
 {
   "asof": "2026-11-18",
   "for_date": "2026-11-19",
-  "generated": "2026-11-18T16:22:41+09:00",
+  "generated": "2026-11-18T17:24:08+09:00",
   "regime": "CRASH",
   "regime_ko": "급락장",
   "regime_raw_today": "CRASH",
@@ -169,6 +169,7 @@
     "047040",
     "051910",
     "055550",
+    "064350",
     "066570",
     "071050",
     "138040",
@@ -204,7 +205,7 @@
       "days_ahead": 0
     }
   ],
-  "backtest_paper_equity": 15.8315,
+  "backtest_paper_equity": 16.5011,
   "rev": {
     "weight": 0.2,
     "weight_cfg": 0.25,
