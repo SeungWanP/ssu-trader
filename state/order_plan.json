@@ -1,0 +1,15 @@
+{
+  "asof": "2026-11-17",
+  "for_date": "2026-11-18",
+  "rebalance": false,
+  "equity_target": 0,
+  "orders": [],
+  "skipped": [
+    "막바지 선물: 롱 45.035 BTC 유지"
+  ],
+  "turnover_krw": 0,
+  "est_cost_krw": 0,
+  "btc_steps": [],
+  "btc_target_weight": 0.0,
+  "fut_steps": []
+}

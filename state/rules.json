@@ -1,0 +1,296 @@
+{
+ "botGuide": "이 서버를 쓰는 봇이 먼저 지킬 것: ① 토큰은 비밀 — 채팅·코드·로그·깃에 그대로 쓰지 마라. ② 환전 전에 dryRun(또는 /api/convert/quote)으로 받을 금액·도착 시각(settlesAtKst)을 확인하라 — 도착 전엔 그 돈을 못 쓴다. ③ 조회는 3~5초 간격, 주문은 초당 2~3건 이하. 토큰당 초당 3건을 넘으면 429와 Retry-After(초)가 오니 그만큼 쉬고 다시 보내라. ④ 502·타임아웃이면 바로 재주문하지 말고 get_portfolio(/api/me)로 체결됐는지 먼저 확인하라 — 이중 주문이 된다. ⑤ 모르는 필드는 거부된다 — 받는 필드는 get_rules의 orderFields. ⑥ 닉네임이 아직 없으면(get_portfolio의 nickname이 null) 주인에게 물어 set_nickname(REST는 POST /api/nickname {nickname})으로 한 번 정하라 — 정하기 전엔 주문·환전이 거부된다.",
+ "orderFields": {
+  "spot": [
+   "symbol",
+   "side",
+   "qty",
+   "note"
+  ],
+  "futures": [
+   "symbol",
+   "side",
+   "qty",
+   "marginMode",
+   "leverage",
+   "note"
+  ],
+  "convert": [
+   "from",
+   "to",
+   "amount",
+   "dryRun",
+   "note"
+  ],
+  "futuresTransfer": [
+   "asset",
+   "direction",
+   "amount",
+   "note"
+  ]
+ },
+ "rateLimit": {
+  "perTokenPerSec": 3,
+  "burst": 3,
+  "onExceed": "429 + Retry-After(초)"
+ },
+ "startKrw": 10000000000,
+ "baseCurrency": "KRW",
+ "testMode": {
+  "nasdaq": false,
+  "since": null,
+  "note": null
+ },
+ "currencies": [
+  "KRW",
+  "USD",
+  "USDT"
+ ],
+ "bondEtfs": {
+  "kospi": [
+   {
+    "symbol": "114260",
+    "name": "KODEX 국고채3년"
+   },
+   {
+    "symbol": "365780",
+    "name": "ACE 국고채10년"
+   },
+   {
+    "symbol": "385560",
+    "name": "RISE KIS국고채30년Enhanced"
+   }
+  ],
+  "nasdaq": [
+   {
+    "symbol": "SHY",
+    "name": "iShares 미국채 1-3년 (SHY)"
+   },
+   {
+    "symbol": "IEF",
+    "name": "iShares 미국채 7-10년 (IEF)"
+   },
+   {
+    "symbol": "TLT",
+    "name": "iShares 미국채 20년+ (TLT)"
+   }
+  ],
+  "note": "국채 ETF는 주식처럼 주문합니다 (symbol·side·qty). 한국 국채 ETF는 코스피 규칙(원화, 평일 09:00~15:30 한국 시간), 미국 국채 ETF는 나스닥 규칙(달러, 평일 09:30~16:00 뉴욕 시간). 분배금(이자)은 따로 지급하지 않습니다 — 가격 움직임만 반영됩니다."
+ },
+ "markets": {
+  "crypto": {
+   "label": "코인",
+   "currency": "USDT",
+   "feeBps": 10,
+   "slipBps": 2,
+   "allowShort": true,
+   "maxLeverage": 1,
+   "lotStep": 0,
+   "open": true,
+   "hours": "24시간 연중무휴"
+  },
+  "nasdaq": {
+   "label": "나스닥",
+   "currency": "USD",
+   "feeBps": 5,
+   "slipBps": 3,
+   "allowShort": true,
+   "maxLeverage": 1,
+   "lotStep": 1,
+   "open": false,
+   "hours": "09:30–16:00 America/New_York (평일)"
+  },
+  "kospi": {
+   "label": "코스피",
+   "currency": "KRW",
+   "feeBps": 15,
+   "slipBps": 5,
+   "allowShort": false,
+   "maxLeverage": 1,
+   "lotStep": 1,
+   "open": false,
+   "hours": "09:00–15:30 Asia/Seoul (평일)"
+  }
+ },
+ "fx": {
+  "legSpreadBps": {
+   "KRW/USD": 90,
+   "USD/USDT": 15
+  },
+  "settlementEnabled": true,
+  "quotedAt": 1794984017825,
+  "settlementNote": "KRW↔USD는 1분 뒤 도착합니다 (2026-10-20부터 — 예전 T+1 영업일 규칙은 꺼짐). KRW↔USDT는 두 다리를 차례로 타서 약 2분입니다. USD↔USDT는 1분입니다 — 온체인 컨펌 시간입니다. 트론 (TRC-20) 19컨펌 x 3초 = 57초. 운송 중인 돈은 쓸 수 없지만 평가액에는 도착할 통화 기준으로 반영되므로, 그 사이 환율이 움직이면 그대로 손익이 됩니다. 아래 시간은 지금 환전했을 때 기준입니다 (요일에 따라 달라집니다).",
+  "pairs": [
+   {
+    "from": "KRW",
+    "to": "USD",
+    "spreadBps": 90,
+    "settleMs": 60000,
+    "settlesAt": 1794984077825
+   },
+   {
+    "from": "USD",
+    "to": "USDT",
+    "spreadBps": 15,
+    "settleMs": 60000,
+    "settlesAt": 1794984077825
+   },
+   {
+    "from": "KRW",
+    "to": "USDT",
+    "spreadBps": 105,
+    "settleMs": 120000,
+    "settlesAt": 1794984137825
+   }
+  ],
+  "sourced": [
+   "USD/KRW (한국투자증권)",
+   "USDT/USD (Kraken)"
+  ],
+  "derived": "KRW/USDT = USD/KRW × USDT/USD",
+  "note": "환전 환율은 독립 소스 두 개에서만 만들고 나머지는 곱으로 유도합니다. 어떤 경로로 환전을 돌려도 수수료 전에는 정확히 1배라서 무위험 차익이 생기지 않습니다. 업비트 실거래가는 참고용으로만 표시하며 환전 상대가 아닙니다.",
+  "staleAfterMs": 600000
+ },
+ "futures": {
+  "contracts": {
+   "BTCUSDT.P": {
+    "label": "BTC 무기한 (USD-M)",
+    "kind": "usdm",
+    "marginAsset": "USDT",
+    "contractSize": null,
+    "qtyStep": 0.001,
+    "maxLeverage": 150
+   },
+   "ETHUSDT.P": {
+    "label": "ETH 무기한 (USD-M)",
+    "kind": "usdm",
+    "marginAsset": "USDT",
+    "contractSize": null,
+    "qtyStep": 0.01,
+    "maxLeverage": 150
+   },
+   "SOLUSDT.P": {
+    "label": "SOL 무기한 (USD-M)",
+    "kind": "usdm",
+    "marginAsset": "USDT",
+    "contractSize": null,
+    "qtyStep": 0.1,
+    "maxLeverage": 100
+   },
+   "XRPUSDT.P": {
+    "label": "XRP 무기한 (USD-M)",
+    "kind": "usdm",
+    "marginAsset": "USDT",
+    "contractSize": null,
+    "qtyStep": 1,
+    "maxLeverage": 100
+   },
+   "BTCUSD_PERP": {
+    "label": "BTC 무기한 (COIN-M, 역방향)",
+    "kind": "coinm",
+    "marginAsset": "BTC",
+    "contractSize": 100,
+    "qtyStep": 1,
+    "maxLeverage": 50
+   },
+   "ETHUSD_PERP": {
+    "label": "ETH 무기한 (COIN-M, 역방향)",
+    "kind": "coinm",
+    "marginAsset": "ETH",
+    "contractSize": 10,
+    "qtyStep": 1,
+    "maxLeverage": 50
+   }
+  },
+  "takerBps": 5,
+  "slipBps": 2,
+  "marginModes": [
+   "isolated",
+   "cross"
+  ],
+  "fundingIntervalMs": 28800000,
+  "note": "유지증거금은 바이낸스 실제 티어 테이블을 그대로 씁니다 (BTCUSDT 1티어 0.4% / 최대 150배). 청산은 체결가가 아니라 마크가격으로 판정하고, 격리는 넣은 증거금만 잃지만 교차는 같은 증거금 자산을 쓰는 포지션이 한꺼번에 청산됩니다. 펀딩비는 8시간마다 명목가 기준으로 주고받습니다 — 증거금이 아니라 명목가입니다.",
+  "marks": [
+   {
+    "symbol": "BTCUSDT.P",
+    "mark": 64648.76884558,
+    "index_price": 64668.75021739,
+    "funding_rate": 4.778e-05,
+    "next_funding": 1794988800000,
+    "ts": 1794984014587
+   },
+   {
+    "symbol": "SOLUSDT.P",
+    "mark": 74.83,
+    "index_price": 74.87823233,
+    "funding_rate": -0.00016216,
+    "next_funding": 1794988800000,
+    "ts": 1794984014587
+   },
+   {
+    "symbol": "XRPUSDT.P",
+    "mark": 0.98393265,
+    "index_price": 0.98448558,
+    "funding_rate": -1.907e-05,
+    "next_funding": 1794988800000,
+    "ts": 1794984014587
+   },
+   {
+    "symbol": "ETHUSDT.P",
+    "mark": 1811.19297915,
+    "index_price": 1811.93325581,
+    "funding_rate": 5.621e-05,
+    "next_funding": 1794988800000,
+    "ts": 1794984014587
+   },
+   {
+    "symbol": "BTCUSD_PERP",
+    "mark": 64566.87280986,
+    "index_price": 64598.19428876,
+    "funding_rate": 4.432e-05,
+    "next_funding": 1794988800000,
+    "ts": 1794984015320
+   },
+   {
+    "symbol": "ETHUSD_PERP",
+    "mark": 1809.03473612,
+    "index_price": 1809.7174972,
+    "funding_rate": 7.813e-05,
+    "next_funding": 1794988800000,
+    "ts": 1794984015320
+   }
+  ]
+ },
+ "ledger": {
+  "quoteStaleMs": 120000,
+  "exposureNote": "주문 후 전체 포지션 평가액(원화 환산 절대값 합)이 총자산 × 배수를 넘을 수 없습니다. 공매도는 현금이 늘기 때문에 현금 검사만으로는 안 막히므로 이 한도로 막습니다.",
+  "markNote": "평가는 항상 mid 환율로 합니다. 스프레드는 실제로 돈을 옮길 때만 부과됩니다."
+ },
+ "fxNow": {
+  "ok": true,
+  "usdkrw": {
+   "pair": "USD/KRW",
+   "rate": 1333,
+   "source": "kis",
+   "ts": 1794983984444,
+   "stale": false
+  },
+  "usdtusd": {
+   "pair": "USDT/USD",
+   "rate": 0.998855,
+   "source": "kraken",
+   "ts": 1794984013717,
+   "stale": false
+  },
+  "krwPerUsdt": 1331.473715,
+  "upbit": {
+   "pair": "USDT/KRW@upbit",
+   "rate": 1354,
+   "source": "upbit",
+   "ts": 1794984016258,
+   "stale": false,
+   "premiumPct": 1.6918309949513377
+  }
+ },
+ "teamFields": "get_history(및 /api/me)의 모든 기록 행에 actor {nickname, studentNo}(그 주문을 낸 사람)와 isTeamAccount가 붙고, get_portfolio(/api/me)에는 isTeamAccount와 teammates [{nickname, studentNo, isLeader, isMe}]가 붙습니다 (단독 계좌는 false·[]). 주문자 기록(11/11) 이전의 팀 계좌 행은 actor 값이 null입니다."
+}

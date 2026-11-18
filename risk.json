@@ -1,0 +1,17 @@
+{
+  "_comment": "위험 한도. 주인만 수정한다. risk_guard 훅이 매 주문 전에 읽는다.",
+  "nickname": "배스킨로빈슨",
+  "grading_start": "",
+  "start_equity_krw": 10000000000,
+  "defensive_loss_pct": 5,
+  "halt_loss_pct": 8,
+  "max_order_krw": 100000000,
+  "max_order_pct_of_equity": 15,
+  "max_orders_per_day": 400,
+  "max_convert_krw": 500000000,
+  "allow_futures": true,
+  "max_futures_leverage": 3,
+  "allow_short": false,
+  "fail_closed": true,
+  "_grading_start": "성적 구간 시작일 (YYYY-MM-DD). 수업 공지 후 입력. 보고서가 이 날부터의 수익률·MDD 를 따로 계산한다."
+}

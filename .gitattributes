@@ -1,0 +1,5 @@
+# 여러 실행(주문·감시·판단)이 동시에 기록을 저장해도 줄이 사라지지 않게: 덧붙이기만 하는 기록은 양쪽 줄을 모두 남긴다 (11/11 점검에서 발견)
+journal/*.md merge=union
+journal/**/*.md merge=union
+journal/*.jsonl merge=union
+journal/*.csv merge=union

@@ -1,0 +1,160 @@
+# 자동 매매 — PC 를 꺼 둬도 GitHub 서버에서 돈다. (시각은 UTC, 한국 = UTC+9)
+# 비밀값(Settings → Secrets and variables → Actions): SSU_TOKEN, TELEGRAM_BOT_TOKEN, DART_API_KEY(배당락 확인), (선택) TELEGRAM_CHAT_ID
+# 멈추기: 텔레그램 /halt  또는 저장소에 state/HALT 파일 만들기
+name: trading-bot
+
+on:
+  schedule:
+    # GitHub 예약 실행은 몰리는 시각(:00·:30)에 자주 늦거나 빠진다 (11/11 장중 감시 30분마다 → 실제 3번만 돎).
+    # 그래서 주문·판단은 어긋난 분에 예비 실행을 둔다. 주문은 몇 번 돌아도 목표와 차이만 사므로 겹쳐도 안전하고,
+    # 예비 판단은 오늘 16시 이후 판단이 이미 있으면 아무것도 안 한다.
+    # 11/16 주인 결정: 주문은 14:45 부터 (종가에 더 가깝게, 16:10 → 16:45 에 14:40 → 14:45). 바깥 예약 작업이 14:45·14:55 에 바로 실행을 요청하고, 이건 보조.
+    - cron: "45 5 * * 1-5"         # 14:45 주문
+    - cron: "52 5 * * 1-5"         # 14:52 주문 예비
+    - cron: "4 6 * * 1-5"          # 15:04 주문 마지막 예비 (15:20 전에 끝나야 함)
+    # 11/16 주인 결정: 막바지 선물은 매일(주말 포함) 비트코인 일봉 확정(09:00 KST) 직후 따로 판단·실행. 바깥 예약 작업 09:10 이 주, 이건 보조.
+    - cron: "22 0 * * *"           # 09:22 막바지 선물 예비 (선물만)
+    - cron: "10 7 * * 1-5"         # 16:10 다음 날 판단 (autopilot)
+    - cron: "47 7 * * 1-5"         # 16:47 판단 예비 (16:10 이 빠졌을 때만)
+    - cron: "23 9 * * 1-5"         # 18:23 판단 예비 2
+    - cron: "30 7 * * 1-5"         # 16:30 하루 요약
+    - cron: "*/30 0-6 * * 1-5"     # 09:00~15:30 장중 감시 + 텔레그램 명령
+    - cron: "15 23,8-14 * * *"     # 그 밖 08:15, 17:15~23:15 텔레그램 명령
+    - cron: "15 0-6 * * 0,6"       # 주말 낮 텔레그램 명령
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "tick-sim(시험 주문, 기록 안 남김) | tick(실제 주문) | endgame(막바지 선물만) | endgame-sim | autopilot | autopilot-backup(오늘 판단 없을 때만) | summary | watch | poll | futures-probe(선물 값 확인, 읽기만) | endgame-grid(선물 선택지 백테스트) | competition(채점 기준 백테스트) | boost(막판 수익 올리기 백테스트) | final(최종 비교 백테스트) | oos(표본 밖 검증) | oos-full(전략 전체 검정) | oos-ret(수익만 표본 밖 검증) | oos-med(중앙값 기준 검증) | oos-week(마지막 주 수익 검증) | bt30y(30년 전수)"
+        default: "tick-sim"
+
+permissions:
+  contents: write
+
+# 같은 묶음 안에서는 하나씩만 돈다. 묶음을 나눈 이유: 같은 묶음에 대기 중인 실행은 새 실행이 오면 취소되므로,
+# 30분마다 오는 감시·명령 확인이 대기 중인 주문·판단을 지우지 않게 한다. 주문끼리는 같은 묶음이라 겹쳐 돌지 않는다.
+concurrency:
+  group: >-
+    trading-bot-${{ (inputs.mode == 'tick' || inputs.mode == 'tick-sim' || inputs.mode == 'endgame' || contains(github.event.schedule, '5 * * 1-5') || github.event.schedule == '4 6 * * 1-5' || github.event.schedule == '22 0 * * *') && 'trade'
+    || (inputs.mode == 'autopilot' || inputs.mode == 'autopilot-backup' || inputs.mode == 'summary' || contains(github.event.schedule, '7 * * 1-5') || github.event.schedule == '23 9 * * 1-5') && 'plan'
+    || 'misc' }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SSU_TOKEN: ${{ secrets.SSU_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      DART_API_KEY: ${{ secrets.DART_API_KEY }}
+      TZ: Asia/Seoul
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 무엇을 할지
+        id: m
+        run: |
+          M="${{ inputs.mode }}"
+          if [ -z "$M" ]; then
+            case "${{ github.event.schedule }}" in
+              "45 5 * * 1-5"|"52 5 * * 1-5"|"4 6 * * 1-5") M=tick ;;
+              "22 0 * * *") M=endgame ;;
+              "10 7 * * 1-5") M=autopilot ;;
+              "47 7 * * 1-5"|"23 9 * * 1-5") M=autopilot-backup ;;
+              "30 7 * * 1-5") M=summary ;;
+              "*/30 0-6 * * 1-5") M=watch ;;
+              *) M=poll ;;
+            esac
+          fi
+          echo "mode=$M" >> "$GITHUB_OUTPUT"
+          echo "mode: $M"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 패키지
+        if: steps.m.outputs.mode != 'poll'
+        run: pip install -q -r requirements-bot.txt
+
+      - name: 시세 캐시
+        if: contains(fromJSON('["tick","tick-sim","autopilot","endgame","endgame-sim"]'), steps.m.outputs.mode)
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: data-${{ github.run_id }}
+          restore-keys: data-
+
+      - name: 텔레그램 명령
+        continue-on-error: true
+        run: python tools/telegram_bot.py poll
+
+      - name: 실행
+        run: |
+          case "${{ steps.m.outputs.mode }}" in
+            tick)      python tools/execute_plan.py ;;
+            tick-sim)  python tools/execute_plan.py --simulate ;;
+            endgame)   python tools/execute_plan.py --futures-only ;;   # 막바지 선물만 (매일 09:10, 주말 포함)
+            endgame-sim) python tools/execute_plan.py --futures-only --simulate ;;
+            autopilot) python tools/autopilot.py && python tools/snapshot.py; python tools/telegram_bot.py notify_state ;;
+            autopilot-backup)
+              if python tools/autopilot.py --check-needed; then
+                echo "16:10 판단이 빠져 예비로 판단합니다"
+                python tools/autopilot.py && python tools/snapshot.py; python tools/telegram_bot.py notify_state
+              else echo "오늘 판단 이미 있음 — 할 일 없음"; fi ;;
+            summary)   python tools/sync_fills.py || true; python tools/daily_audit.py || true; python tools/telegram_bot.py summary ;;
+            watch)     python tools/watchdog.py ;;
+            poll)      echo "명령 확인만" ;;
+            futures-probe) python tools/futures_probe.py ;;   # 선물 이체·주문 값 확인 (읽기만, 주문 없음)
+            equity-check) python tools/equity_check.py ;;   # 총자산에 선물 미실현 손익이 들어가는지 (읽기만)
+            endgame-grid) python tools/backtest_endgame_grid.py ;;   # 남은 기간 선택지 전수 백테스트 (주문 없음)
+            competition) python tools/backtest_competition.py ;;   # 대회 채점 기준 결합 백테스트 (주문 없음)
+            boost) python tools/backtest_boost.py ;;   # 막판 수익 올리기 선택지 백테스트 (주문 없음)
+            final) python tools/backtest_final.py ;;   # 최종 비교: 모든 경우의 수, 수익−MDD (주문 없음)
+            final-ma100) python tools/backtest_final.py && TMA=100 python tools/backtest_final.py ;;   # 최종 비교를 50·100일선 둘 다 (비용 반영 수정판)
+            final-week100) WIN=6 TMA=100 python tools/backtest_final.py ;;   # 마지막 주 6거래일, 100일선, 선물 전 방향
+            oos-constrained) WIN=6 TMA=100 DUMP=/tmp/fw.npz python tools/backtest_final.py && python tools/backtest_oos_constrained.py /tmp/fw.npz ;;   # 사전 등록 7
+            overfit) python tools/backtest_overfit.py ;;   # 적응형 규칙 과적합 검정 (사전 등록 8, 주문 없음)
+            overlay) python tools/backtest_overlay.py ;;   # 지금 전략 + 선물 얹기 (사전 등록 9, 주문 없음)
+            overlay-full) FULL=1 python tools/backtest_overlay.py ;;   # 선물 얹기 전체 280개 (사전 등록 11, 주문 없음)
+            ta) python tools/backtest_ta.py ;;   # 기술적 분석 기준 넣기 (사전 등록 10, 주문 없음)
+            check-ta) python tools/check_ta.py ;;   # backtest_ta 검증 (읽기만)
+            oos) python tools/backtest_oos.py ;;   # 표본 밖 검증 (사전 등록 그대로, 주문 없음)
+            oos-full) python tools/backtest_oos_full.py ;;   # 전략 전체 검정 (사전 등록 2, 주문 없음)
+            oos-ret) python tools/backtest_oos_ret.py ;;   # 수익만 기준 표본 밖 검증 (사전 등록 3, 주문 없음)
+            oos-med) python tools/backtest_oos_med.py ;;   # 중앙값 기준 고르기 검증 (사전 등록 4, 주문 없음)
+            oos-week) python tools/backtest_oos_week.py ;;   # 마지막 주 수익만 검증 (사전 등록 5, 주문 없음)
+            bt30y) python tools/backtest_30y.py ;;   # 30년 전수, 수익−MDD 같은 무게 (주문 없음)
+            bt30y-week) WIN=6 python tools/backtest_30y.py ;;   # 30년 전수, 6거래일 구간 (주문 없음)
+            ndx-check) python tools/ndx_check.py ;;   # 나스닥100 200일선 위치 (읽기만)
+            btc-cross) python tools/btc_cross_prob.py ;;   # 비트코인 50일선 돌파 확률 (읽기만)
+            btc-rebound) python tools/btc_rebound.py ;;   # 급락 국면 뒤 N일 수익 분포 (읽기만)
+            btc-rebound-cost) python tools/btc_rebound_cost.py ;;   # 급락 국면 뒤 선물 2배 롱, 비용·장중 청산 포함 (읽기만)
+            robust-endgame) python tools/backtest_robust_endgame.py ;;   # 막바지 선물 강건성 (사전 등록 12)
+            stoploss) python tools/backtest_stoploss.py ;;   # 막바지 선물 손절선 (사전 등록 13)
+            alt-futures) python tools/backtest_alt_futures.py ;;   # 막바지 선물 상품 BTC vs ETH·SOL·XRP (사전 등록 14)
+            btc-ma) python tools/backtest_btc_ma.py ;;   # 비트코인 이평선 기간 비교 (사전 등록 6)
+            btc-weight) python tools/backtest_btc_weight.py ;;   # 비트코인 비중 비교 (환전비는 켜질 때만)
+            btc-ma2) python tools/backtest_btc_ma2.py ;;   # 비트코인 N일선 비교, 수익 무게별 (환전비는 켜질 때만)
+            bt30y-all) python tools/backtest_30y.py && WIN=6 python tools/backtest_30y.py ;;   # 30년 전수 21·6거래일
+          esac
+
+      - name: 기록 저장 (journal·state 를 저장소에)
+        if: always() && steps.m.outputs.mode != 'tick-sim'
+        run: |
+          git config user.name "trading-bot"
+          git config user.email "trading-bot@users.noreply.github.com"
+          git add -A journal state report
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -q -m "bot: ${{ steps.m.outputs.mode }} $(date '+%F %H:%M')"
+          # 다른 실행이 먼저 저장했으면 그 위에 다시 얹는다. 기록(journal)은 .gitattributes 의 union 으로 양쪽 줄을 다 남기고,
+          # 상태(state)는 이번 실행 것이 최신이라 이번 것을 쓴다(-X theirs). 예전엔 충돌하면 저장이 실패해 기록이 사라질 수 있었다.
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git rebase -q -X theirs origin/main && git push -q origin HEAD:main && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "::error::기록 저장 실패 — journal 이 저장소에 안 올라감"
+          exit 1

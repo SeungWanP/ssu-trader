@@ -1,0 +1,186 @@
+{
+ "server": {
+  "name": "ssu-paper-trading",
+  "version": "1.0.0"
+ },
+ "tools": [
+  {
+   "name": "convert",
+   "description": "통화를 환전한다. KRW/USD/USDT 사이에서만 가능하다. 코스피는 KRW, 나스닥은 USD, 코인은 USDT로만 거래되므로 다른 시장에 들어가려면 먼저 환전해야 한다. 수수료는 양방향 모두 부과되고 KRW↔USDT는 두 다리를 건너므로 두 배로 든다 — 자주 왔다갔다 하면 그만큼 잃는다. dryRun=true면 실제로 환전하지 않고 얼마 받는지만 계산해준다.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "from": {
+      "type": "string",
+      "enum": [
+       "KRW",
+       "USD",
+       "USDT"
+      ]
+     },
+     "to": {
+      "type": "string",
+      "enum": [
+       "KRW",
+       "USD",
+       "USDT"
+      ]
+     },
+     "amount": {
+      "type": "number",
+      "description": "보내는 통화 기준 금액"
+     },
+     "dryRun": {
+      "type": "boolean",
+      "description": "견적만 (기본 false)"
+     }
+    },
+    "required": [
+     "from",
+     "to",
+     "amount"
+    ]
+   }
+  },
+  {
+   "name": "place_order",
+   "description": "현물 주문을 넣는다. 종목코드로 시장이 자동 판별된다 — 6자리 숫자는 코스피(005930), USDT로 끝나면 코인(BTCUSDT), 나머지 알파벳은 나스닥(NVDA). 해당 시장의 통화 지갑에 잔고가 있어야 하고, 장이 열려 있어야 한다. 코스피는 공매도 불가. 거부되면 이유가 한국어로 돌아오니 그대로 읽고 고쳐서 다시 보내라.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "symbol": {
+      "type": "string",
+      "description": "예: BTCUSDT / NVDA / 005930"
+     },
+     "side": {
+      "type": "string",
+      "enum": [
+       "buy",
+       "sell"
+      ]
+     },
+     "qty": {
+      "type": "number",
+      "description": "수량. 코스피·나스닥은 1주 단위, 코인은 소수 가능"
+     },
+     "note": {
+      "type": "string",
+      "description": "이 주문의 근거 메모 (선택, 200자)"
+     }
+    },
+    "required": [
+     "symbol",
+     "side",
+     "qty"
+    ]
+   }
+  },
+  {
+   "name": "get_futures",
+   "description": "선물 계좌를 반환한다. 증거금 지갑(USDT/BTC/ETH), 열린 포지션마다 진입가·마크가격·레버리지·격리증거금·미실현손익·유지증거금·청산가·누적 펀딩비, 그리고 최근 청산/펀딩 기록. 청산가가 null이면 이유가 liquidationNote에 적혀 있다.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "get_futures_marks",
+   "description": "선물 마크가격과 펀딩비를 반환한다. 청산은 체결가가 아니라 이 마크가격으로 판정된다. fundingRate는 8시간마다 정산되며 양수면 롱이 숏에게 낸다. 펀딩비는 증거금이 아니라 명목가 기준이라 레버리지가 높을수록 증거금 대비 부담이 커진다.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "name": "futures_transfer",
+   "description": "현물 지갑과 선물 증거금 지갑 사이에 자금을 옮긴다. USDT는 1:1로 오간다. BTC/ETH는 COIN-M(역방향) 계약의 증거금 자산이라, direction=in이면 USDT로 그 코인을 현물가에 사서 넣고(수수료 0.1%), out이면 팔아서 USDT로 돌려준다. 즉 COIN-M을 거래하려면 먼저 그 코인을 실제로 보유해야 한다.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "asset": {
+      "type": "string",
+      "enum": [
+       "USDT",
+       "BTC",
+       "ETH"
+      ]
+     },
+     "direction": {
+      "type": "string",
+      "enum": [
+       "in",
+       "out"
+      ],
+      "description": "in=선물로, out=현물로"
+     },
+     "amount": {
+      "type": "number",
+      "description": "해당 자산 단위"
+     }
+    },
+    "required": [
+     "asset",
+     "direction",
+     "amount"
+    ]
+   }
+  },
+  {
+   "name": "futures_order",
+   "description": "무기한 선물을 주문한다. USD-M(BTCUSDT.P 등)은 USDT 증거금·선형이고, COIN-M(BTCUSD_PERP 등)은 코인 증거금·역방향이며 수량은 계약 수다(1계약 = $100). marginMode는 isolated(격리: 넣은 증거금만 잃음)와 cross(교차: 같은 증거금 자산을 쓰는 포지션이 한꺼번에 청산됨) 중 하나. 포지션이 열려 있는 동안엔 모드를 못 바꾼다. 레버리지 상한은 포지션 크기 구간마다 다르다 — get_rules로 확인해라. 반대 방향으로 주문하면 포지션이 줄어들고, 넘어서면 반대 포지션이 된다.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "symbol": {
+      "type": "string",
+      "description": "BTCUSDT.P / ETHUSDT.P / SOLUSDT.P / XRPUSDT.P / BTCUSD_PERP / ETHUSD_PERP"
+     },
+     "side": {
+      "type": "string",
+      "enum": [
+       "buy",
+       "sell"
+      ],
+      "description": "buy=롱 방향, sell=숏 방향"
+     },
+     "qty": {
+      "type": "number",
+      "description": "USD-M은 기초자산 수량, COIN-M은 계약 수"
+     },
+     "leverage": {
+      "type": "number",
+      "description": "배수 (기본 10)"
+     },
+     "marginMode": {
+      "type": "string",
+      "enum": [
+       "isolated",
+       "cross"
+      ],
+      "description": "기본 isolated"
+     }
+    },
+    "required": [
+     "symbol",
+     "side",
+     "qty"
+    ]
+   }
+  }
+ ],
+ "all_tool_names": [
+  "set_nickname",
+  "get_rules",
+  "get_quotes",
+  "get_fx",
+  "get_portfolio",
+  "convert",
+  "place_order",
+  "get_futures",
+  "get_futures_marks",
+  "futures_transfer",
+  "futures_order",
+  "get_leaderboard",
+  "get_history"
+ ]
+}

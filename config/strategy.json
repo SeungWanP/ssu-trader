@@ -1,0 +1,155 @@
+{
+  "_doc": "적응형 전략 설정. 2000-01~2026-10 코스피 101종목 실제 일봉(배당 미포함 = 서버와 같은 조건)으로 1,152개 조합을 백테스트해 골랐다. 근거는 report/strategy_backtest.md. 값을 바꾸면 반드시 python tools/backtest_strategy.py 로 다시 백테스트할 것.",
+  "cost": 0.002,
+  "crashDD": -0.2,
+  "crashVol": 0.3,
+  "regConfirm": 3,
+  "start": 300,
+  "levels": [
+    "공격형",
+    "균형형",
+    "안정형"
+  ],
+  "shock": {
+    "shockX": 0.025,
+    "shockH": 3,
+    "shockMult": 0
+  },
+  "meta": {
+    "base": 1,
+    "L": 10,
+    "down": -0.05,
+    "up": 0.02
+  },
+  "profiles": {
+    "공격형": {
+      "BULL": {
+        "sel": "mom",
+        "N": 5,
+        "w": 0.8,
+        "exit20": false,
+        "filt": "ma60h",
+        "wDown": 0
+      },
+      "BEAR": {
+        "sel": "rev",
+        "N": 10,
+        "w": 0.8,
+        "exit20": false,
+        "filt": "none",
+        "wDown": 0
+      },
+      "CRASH": {
+        "sel": "rev",
+        "N": 10,
+        "w": 0.8,
+        "exit20": true,
+        "filt": "ma20",
+        "wDown": 0.3
+      }
+    },
+    "균형형": {
+      "BULL": {
+        "sel": "mom",
+        "N": 10,
+        "w": 0.65,
+        "exit20": false,
+        "filt": "ma60h",
+        "wDown": 0
+      },
+      "BEAR": {
+        "sel": "rev",
+        "N": 15,
+        "w": 0.5,
+        "exit20": false,
+        "filt": "ma60",
+        "wDown": 0.3
+      },
+      "CRASH": {
+        "sel": "rev",
+        "N": 15,
+        "w": 0.5,
+        "exit20": true,
+        "filt": "ma20",
+        "wDown": 0.3
+      }
+    },
+    "안정형": {
+      "BULL": {
+        "sel": "mom",
+        "N": 15,
+        "w": 0.5,
+        "exit20": true,
+        "filt": "ma60h",
+        "wDown": 0
+      },
+      "BEAR": {
+        "sel": "lv",
+        "N": 10,
+        "w": 0.65,
+        "exit20": false,
+        "filt": "ma60h",
+        "wDown": 0
+      },
+      "CRASH": {
+        "sel": "lv",
+        "N": 10,
+        "w": 0.65,
+        "exit20": false,
+        "filt": "ma60h",
+        "wDown": 0
+      }
+    }
+  },
+  "universe_exclude": [
+    "114260",
+    "365780",
+    "385560"
+  ],
+  "events_pretrim": 1.0,
+  "_events_pretrim": "예정된 이벤트(선거 등) 전날 주식 비중에 곱하는 값. 백테스트(미국 선거 12회)에서 줄일수록 균형형 성과가 나빠져 1.0(끔) 으로 둔다.",
+  "sleeves": {
+    "_doc": "자산 나누기. 2026-11-10 주인 결정('안정성도 생각해서 샤프 비율 높은 걸로'): 남은 3주 선택지 비교(report/backtest_options.md)에서 2b '역추세 25 + 적응형 60 + 비트코인 15'(역추세는 11/10 논문 기준 21일·10종목으로 확정) + 막바지 선물을 쓴다. 이유: 어느 시장 조건에서도 샤프가 상위권 — 3주 샤프 전체 0.88·지금과 비슷한 장 0.58(최고 0.62)·2025년 이후 1.02, 매일 수익률 샤프 1.21(최고 1.34). 지금과 비슷한 장 평균 +1.2%, −10% 넘게 잃을 확률 7%, 최악 −23% (1번 역추세 100%는 19%·−47%). 이전 설정(적응형 80 + 비트코인 20)으로 돌아가려면 kospi 0.8, btc.weight 0.2, rev 삭제. 11/10 저녁: 견고성 검증(report/backtest_robustness.md)에서 비트코인 20% 가 매일 샤프 1.21 → 1.28 이라 적응형 55 · 역추세 25 · 비트코인 20 으로 조정 (주인 승인).",
+    "kospi": 0.55,
+    "rev": {
+      "_doc": "역추세 몫 (논문 기준, 주인 요청 11/10). 매주 첫 거래일 최근 21거래일(1개월, Jegadeesh 1990) 수익률이 가장 낮은 하위 10%(101종목 중 10종목)를 총자산 weight 만큼 같은 비중으로. 매주 교체는 대형주에서 주간 교체로 비용을 이겨낸 Groot·Huij·Zhou 를 따름. 주중에는 그대로. 적응형 몫과 같은 종목이면 비중을 합친다. 20일선 매도·급락 대기는 이 몫에 적용하지 않는다. 논문의 1주(5일) 반전(Lehmann 1990)·베타 조정(Blitz 외)은 코스피 백테스트에서 나빠 쓰지 않음 (report/backtest_rev_params.md).",
+      "weight": 0.25,
+      "N": 10
+    },
+    "btc": {
+      "weight": 0.2,
+      "symbol": "BTCUSDT",
+      "ma": 100,
+      "rebalance_band": 0.05,
+      "_doc": "전일까지 완성된 일봉 종가 > 50일선이면 총자산의 weight 보유, 아니면 0 (USDT 로 보관). 보유 중 비중이 목표에서 rebalance_band 넘게 벗어나면 주간 리밸런싱 날 맞춘다."
+    },
+    "endgame": {
+      "start": "2026-11-17",
+      "end": "2026-11-30",
+      "weight": 0.2,
+      "leverage": 2,
+      "ma": 100,
+      "crash_long": {"ma": 50, "drop": 0.15, "lookback": 30},
+      "symbol": "BTCUSDT.P",
+      "margin_mode": "isolated",
+      "transfer_directions": [
+        "in",
+        "toFutures",
+        "to_futures",
+        "spotToFutures",
+        "deposit"
+      ],
+      "others_scale": 0.8
+    }
+  },
+  "execution": {
+    "_doc": "주문 실행 (주인 공지 11/10: 시작금 100억, 큰 주문일수록 체결가가 불리해지는 금액 충격 슬리피지 → 분할 주문, 주문 전 잔고 새로 조회, 요청은 초당 3건까지). 한 번 주문은 slice_krw 이하로 나눈다 (risk.json 의 max_order_krw·총자산 % 한도와 같이 적용 — 작은 쪽). 실제 충격 공식은 state/rules.json(매 실행 저장)을 보고 조정.",
+    "slice_krw": 100000000
+  },
+  "dividend_guard": {
+    "_doc": "배당락 피하기 (주인 결정 11/10). 이 대회는 배당을 주지 않아, 배당락일에 배당금만큼 빠지는 하락만 맞는다. 보유·목표 종목의 DART '현금ㆍ현물배당결정' 공시에서 배당기준일·시가배당률을 읽어, 시가배당률이 min_yield_pct 이상이면 배당을 받을 수 있는 마지막 날(배당락 전날) 14:00 에 팔고 그날은 사지 않는다. 배당락일부터 역추세 몫 종목은 원래 비중으로 다시 사고, 적응형 몫 종목은 다음 리밸런싱 때 산다. 기준 1.0%: 2011~2026 코스피 101종목 배당락 1,425건 백테스트(report/backtest_dividend.md)에서 0.5~1% 는 비용 빼면 손해(−0.11%), 1~2% +0.39%, 2% 이상 +2.27% (t 19). DART 조회·해석이 실패하면 아무것도 하지 않는다 (tools/dividend_guard.py, 비밀값 DART_API_KEY).",
+    "enabled": true,
+    "min_yield_pct": 1.0,
+    "lookback_days": 120
+  }
+}

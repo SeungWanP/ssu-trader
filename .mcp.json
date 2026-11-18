@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "paper": {
+      "type": "http",
+      "url": "${SSU_BASE_URL:-https://ssu-vibecoding-pnl-rank.lazzy.chat}/mcp",
+      "headers": {
+        "Authorization": "Bearer ${SSU_TOKEN}"
+      }
+    }
+  }
+}

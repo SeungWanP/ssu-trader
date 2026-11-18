@@ -1,0 +1,70 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__paper__get_*",
+      "Bash(python tools/*)",
+      "Bash(python bot/backtest.py *)",
+      "Bash(python bot/report.py *)",
+      "Edit(journal/**)",
+      "Write(journal/**)",
+      "Edit(report/**)",
+      "Write(report/**)",
+      "Write(state/**)",
+      "Edit(config/events.json)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(risk.json)",
+      "Write(risk.json)",
+      "Edit(.claude/hooks/**)",
+      "Write(.claude/hooks/**)",
+      "Edit(.claude/settings.json)",
+      "Write(.claude/settings.json)",
+      "Edit(journal/trades.jsonl)",
+      "Write(journal/trades.jsonl)",
+      "Edit(journal/blocked.jsonl)",
+      "Write(journal/blocked.jsonl)",
+      "Edit(journal/orders.jsonl)",
+      "Write(journal/orders.jsonl)",
+      "Edit(journal/equity_history.csv)",
+      "Write(journal/equity_history.csv)",
+      "Edit(journal/trades/**)",
+      "Write(journal/trades/**)",
+      "Bash(rm state/HALT*)",
+      "Bash(rm journal/*)",
+      "Edit(config/strategy.json)",
+      "Write(config/strategy.json)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^mcp__.+__(place_order|futures_order|convert|futures_transfer)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/risk_guard.py"
+            ]
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^mcp__.+__(place_order|futures_order|convert|futures_transfer)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/order_log.py"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

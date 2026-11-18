@@ -1,0 +1,225 @@
+<title>BTC 전략 백테스트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: 리서치 노트 — 요약 한 줄, 전략 선택 목록 + 차트(자산·낙폭), 과최적화 점검, 비용 규칙 */
+:root{
+  --bg:#f7f8fa; --surface:#ffffff; --line:#e3e6eb; --grid:#eceef2;
+  --ink:#14171c; --ink-2:#4b5260; --ink-3:#7a8190;
+  --accent:#2a78d6; --accent-soft:#e7f0fb; --base:#9aa1ad;
+  --good:#0f7b45; --good-bg:#e4f4ea; --bad:#c22f2f; --bad-bg:#fbe9e9; --warn:#8a5a00; --warn-bg:#fdf1d8;
+  --f-body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121417; --surface:#1a1d21; --line:#2b3037; --grid:#23272d;
+  --ink:#eef0f3; --ink-2:#b4bac4; --ink-3:#858c98;
+  --accent:#3987e5; --accent-soft:#1d2a3a; --base:#6f7682;
+  --good:#5cc98d; --good-bg:#16291f; --bad:#ef7b7b; --bad-bg:#331b1c; --warn:#e8b65a; --warn-bg:#2f2615; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121417; --surface:#1a1d21; --line:#2b3037; --grid:#23272d;
+  --ink:#eef0f3; --ink-2:#b4bac4; --ink-3:#858c98;
+  --accent:#3987e5; --accent-soft:#1d2a3a; --base:#6f7682;
+  --good:#5cc98d; --good-bg:#16291f; --bad:#ef7b7b; --bad-bg:#331b1c; --warn:#e8b65a; --warn-bg:#2f2615; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1{font-size:1.75rem;line-height:1.25;margin:0;font-weight:700;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:1.125rem;margin:0;font-weight:600;text-wrap:balance}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.lede{color:var(--ink-2);max-width:68ch;margin:6px 0 0}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0}
+.head{display:grid;gap:8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink-3);font-size:.8125rem}
+.main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.main{grid-template-columns:1fr}}
+.list{display:grid;gap:6px}
+.strat{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;width:100%;background:transparent;border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:inherit;font:inherit;cursor:pointer}
+.strat:hover{border-color:var(--ink-3)}
+.strat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.strat[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.strat .nm{font-weight:600;font-size:.875rem}
+.strat .rt{font-family:var(--f-num);font-size:.875rem;text-align:right}
+.strat .sub{grid-column:1/-1;color:var(--ink-3);font-size:.75rem;font-family:var(--f-num)}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:999px}
+.pill.good{color:var(--good);background:var(--good-bg)} .pill.bad{color:var(--bad);background:var(--bad-bg)} .pill.warn{color:var(--warn);background:var(--warn-bg)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px 20px;margin:4px 0 14px}
+.kpi .l{font-size:.75rem;color:var(--ink-3)} .kpi .v{font-family:var(--f-num);font-size:1.25rem;font-weight:500}
+.kpi .c{font-size:.75rem;color:var(--ink-3);font-family:var(--f-num)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.8125rem;color:var(--ink-2);margin-bottom:6px}
+.sw{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px;border-radius:1px}
+.chart{position:relative} svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--ink-3);font-family:var(--f-num);font-size:11px}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:.75rem;box-shadow:0 4px 14px rgb(0 0 0 / .12);white-space:nowrap;font-family:var(--f-num)}
+.tip b{font-family:var(--f-body)}
+.tbl{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:.8125rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th{color:var(--ink-3);font-weight:500;font-size:.75rem} th:first-child,td:first-child{text-align:left}
+td{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.wf{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.wfc{border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:10px}
+.wfc .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:72px 1fr 52px;gap:8px;align-items:center;font-size:.75rem;color:var(--ink-2)}
+.track{position:relative;height:14px;background:var(--grid);border-radius:3px}
+.track .zero{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--ink-3)}
+.track .fill{position:absolute;top:0;bottom:0;border-radius:3px}
+.note{font-size:.8125rem;color:var(--ink-2);margin:0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.rules p{margin:4px 0 0;font-size:.8125rem;color:var(--ink-2)}
+.callout{border-left:3px solid var(--warn);padding:10px 14px;background:var(--warn-bg);border-radius:0 8px 8px 0;font-size:.875rem;color:var(--ink)}
+details summary{cursor:pointer;color:var(--ink-2);font-size:.8125rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">대회 서버 비용 규칙 반영 · 일봉 백테스트</div>
+    <h1 id="title">전략 백테스트</h1>
+    <p class="lede" id="lede"></p>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <section class="main">
+    <div class="panel">
+      <div class="eyebrow" style="margin-bottom:10px">전략 선택</div>
+      <div class="list" id="list"></div>
+    </div>
+    <div class="panel">
+      <h2 id="sname"></h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="legend"><span><i class="sw" style="background:var(--accent)"></i><span id="lgA"></span></span><span><i class="sw" style="background:var(--base)"></i>사서 들고 있기</span></div>
+      <div class="chart" id="eqWrap"><svg id="eq" viewBox="0 0 760 260" role="img" aria-label="자산 곡선"></svg><div class="tip" id="tip" hidden></div></div>
+      <div class="eyebrow" style="margin:14px 0 4px">고점 대비 낙폭</div>
+      <div class="chart"><svg id="dd" viewBox="0 0 760 110" role="img" aria-label="낙폭"></svg></div>
+      <details style="margin-top:14px"><summary id="trSum">거래 내역</summary><div class="tbl" style="margin-top:8px"><table id="trades"></table></div></details>
+    </div>
+  </section>
+
+  <section class="panel" style="display:grid;gap:14px">
+    <div><h2>과최적화 점검</h2>
+    <p class="note" id="wfNote" style="margin-top:4px"></p></div>
+    <div class="wf" id="wf"></div>
+  </section>
+
+  <section class="panel" style="display:grid;gap:14px">
+    <h2>대회 서버 비용 규칙</h2>
+    <div class="rules">
+      <div><b>코인 (USDT)</b><p class="num">수수료 0.10% + 슬리피지 0.02%<br>24시간 · 공매도 가능 · 소수 단위</p></div>
+      <div><b>나스닥 (USD)</b><p class="num">수수료 0.05% + 슬리피지 0.03%<br>09:30–16:00 뉴욕 · 공매도 가능 · 1주</p></div>
+      <div><b>코스피 (KRW)</b><p class="num">수수료 0.15% + 슬리피지 0.05%<br>09:00–15:30 · 공매도 불가 · 1주</p></div>
+    </div>
+    <div class="callout">시작 자금은 원화 1억입니다. 코인을 사려면 KRW→USDT 환전에 편도 1.05%가 들고, 다음 영업일 09:00에 도착합니다. 왕복이면 2.1%로, 이동평균 교차 전략이 2년 9개월 동안 낸 거래비용 전부(2.6%)와 맞먹습니다. 시장을 오가는 전략은 환전 비용부터 계산하세요.</div>
+  </section>
+</div>
+
+<script>
+const D = /*__DATA__*/null;
+const fmtP = v => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+const $ = id => document.getElementById(id);
+const S = D.strategies, BH = S.find(s => s.name === "buy_and_hold");
+const dates = D.price.map(p => p[0]);
+const sym = D.symbol;
+let cur = S.findIndex(s => s.name === "ma_cross");
+
+document.title = sym.replace("USDT","") + " 전략 백테스트";
+$("title").textContent = sym + " 전략 백테스트";
+const best = S.filter(s => s !== BH).sort((a,b) => b.metrics.total_return_pct - a.metrics.total_return_pct)[0];
+$("lede").textContent = `${D.start}부터 ${D.end}까지 일봉 ${D.bars}개로 전략 5개를 시험했습니다. 가장 나은 전략(${best.label})도 ${fmtP(best.metrics.total_return_pct)}로, 그냥 들고 있기(${fmtP(BH.metrics.total_return_pct)})에 크게 못 미쳤습니다. 대신 낙폭은 대부분 더 얕았습니다.`;
+$("meta").innerHTML = [`종목 <b class="num">${sym}</b>`, `기간 <span class="num">${D.start} ~ ${D.end}</span>`, `신호: 종가 결정 → 다음 날 시가 체결`, `시작 10,000 기준`].map(x=>`<span>${x}</span>`).join("");
+
+function pill(v, invert){ if (v == null) return ""; const g = invert ? v > -20 : v > 0; return `<span class="pill ${g?"good":"bad"}">${fmtP(v)}</span>`; }
+
+function renderList(){
+  $("list").innerHTML = S.map((s,i) => `<button class="strat" id="st${i}" aria-pressed="${i===cur}" data-i="${i}">
+    <span class="nm">${s.label}</span><span class="rt">${fmtP(s.metrics.total_return_pct)}</span>
+    <span class="sub">MDD ${s.metrics.max_drawdown_pct}% · 샤프 ${s.metrics.sharpe} · 거래 ${s.metrics.trades}</span></button>`).join("");
+  document.querySelectorAll(".strat").forEach(b => b.onclick = () => { cur = +b.dataset.i; render(); });
+}
+
+const W = 760, PL = 52, PR = 12;
+function scaleX(n){ return i => PL + i * (W - PL - PR) / (n - 1); }
+function niceTicks(min, max, n){ const step0 = (max-min)/n, mag = 10**Math.floor(Math.log10(step0)); const step = [1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=step0); const t=[]; for(let v=Math.ceil(min/step)*step; v<=max+1e-9; v+=step) t.push(+v.toFixed(10)); return t; }
+const months = (() => { const out=[]; dates.forEach((d,i)=>{ if (d.slice(5,10)==="01-01"||d.slice(5,10)==="07-01") out.push([i, d.slice(0,7)]); }); return out; })();
+
+function drawEquity(s){
+  const H=260, PT=10, PB=24, n=dates.length, x=scaleX(n);
+  const all = s.equity.concat(BH.equity); let lo = Math.min(...all), hi = Math.max(...all);
+  const ticks = niceTicks(lo, hi, 4); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length-1]);
+  const y = v => PT + (hi - v) / (hi - lo) * (H - PT - PB);
+  const path = arr => arr.map((v,i)=>`${i?"L":"M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  let g = ticks.map(t=>`<line x1="${PL}" x2="${W-PR}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${PL-8}" y="${y(t)+4}" text-anchor="end">${(t*10000).toLocaleString()}</text>`).join("");
+  g += `<line x1="${PL}" x2="${W-PR}" y1="${y(1)}" y2="${y(1)}" stroke="var(--ink-3)" stroke-dasharray="3 3"/>`;
+  g += months.map(([i,l])=>`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${l}</text>`).join("");
+  const end = s.equity.length-1;
+  g += `<path d="${path(BH.equity)}" fill="none" stroke="var(--base)" stroke-width="1.5"/>`;
+  g += `<path d="${path(s.equity)}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
+  g += `<circle cx="${x(end)}" cy="${y(s.equity[end])}" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`;
+  g += `<g id="hov" visibility="hidden"><line id="hx" y1="${PT}" y2="${H-PB}" stroke="var(--ink-3)"/><circle id="ha" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/><circle id="hb" r="4" fill="var(--base)" stroke="var(--surface)" stroke-width="2"/></g>`;
+  g += `<rect x="${PL}" y="0" width="${W-PL-PR}" height="${H}" fill="transparent" id="hit"/>`;
+  $("eq").innerHTML = g;
+  const svg = $("eq"), tip = $("tip"), wrap = $("eqWrap");
+  const move = ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(n-1, Math.round((px - PL) / (W-PL-PR) * (n-1))));
+    $("hov").setAttribute("visibility","visible");
+    ["hx"].forEach(id=>{$(id).setAttribute("x1",x(i));$(id).setAttribute("x2",x(i));});
+    $("ha").setAttribute("cx",x(i)); $("ha").setAttribute("cy",y(s.equity[i]));
+    $("hb").setAttribute("cx",x(i)); $("hb").setAttribute("cy",y(BH.equity[i]));
+    tip.hidden = false;
+    tip.innerHTML = `<b>${dates[i]}</b><br><i class="sw" style="background:var(--accent)"></i>${Math.round(s.equity[i]*10000).toLocaleString()} (${fmtP((s.equity[i]-1)*100)})<br><i class="sw" style="background:var(--base)"></i>${Math.round(BH.equity[i]*10000).toLocaleString()} (${fmtP((BH.equity[i]-1)*100)})<br>BTC 종가 ${D.price[i][1].toLocaleString()}`;
+    const cx = x(i) * r.width / W; tip.style.left = Math.min(cx + 12, r.width - tip.offsetWidth - 4) + "px"; tip.style.top = "8px";
+  };
+  $("hit").addEventListener("pointermove", move);
+  $("hit").addEventListener("pointerleave", () => { $("hov").setAttribute("visibility","hidden"); tip.hidden = true; });
+}
+
+function drawDD(s){
+  const H=110, PT=6, PB=20, n=dates.length, x=scaleX(n);
+  const lo = Math.min(...s.drawdown, ...BH.drawdown); const ticks = niceTicks(lo, 0, 2); const mn = Math.min(lo, ticks[0]);
+  const y = v => PT + (0 - v) / (0 - mn) * (H - PT - PB);
+  const area = arr => `M${x(0)},${y(0)}` + arr.map((v,i)=>`L${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("") + `L${x(n-1)},${y(0)}Z`;
+  let g = ticks.map(t=>`<line x1="${PL}" x2="${W-PR}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${PL-8}" y="${y(t)+4}" text-anchor="end">${Math.round(t*100)}%</text>`).join("");
+  g += `<path d="${area(BH.drawdown).replace("Z","")}" fill="none" stroke="var(--base)" stroke-width="1.5"/>`;
+  g += `<path d="${area(s.drawdown)}" fill="var(--accent)" fill-opacity=".18" stroke="var(--accent)" stroke-width="1.5"/>`;
+  g += months.map(([i,l])=>`<text x="${x(i)}" y="${H-4}" text-anchor="middle">${l}</text>`).join("");
+  $("dd").innerHTML = g;
+}
+
+function render(){
+  renderList();
+  const s = S[cur], m = s.metrics, b = BH.metrics;
+  $("sname").textContent = s.label; $("lgA").textContent = s.label;
+  const k = [
+    ["총수익", fmtP(m.total_return_pct), `보유 ${fmtP(b.total_return_pct)}`],
+    ["최대 낙폭", m.max_drawdown_pct + "%", `보유 ${b.max_drawdown_pct}%`],
+    ["샤프", m.sharpe, `보유 ${b.sharpe}`],
+    ["거래 / 승률", `${m.trades} / ${m.win_rate_pct ?? "–"}%`, `손익비 ${m.profit_factor ?? "–"}`],
+    ["누적 비용", m.costs_pct_of_start + "%", `시장 노출 ${m.exposure_pct}%`],
+  ];
+  $("kpis").innerHTML = k.map(([l,v,c])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="c">${c}</div></div>`).join("");
+  drawEquity(s); drawDD(s);
+  const tr = s.trades.slice().reverse();
+  $("trSum").textContent = `거래 내역 ${s.trades.length}건${s.trades.length>=200?" (최근 200건)":""}`;
+  $("trades").innerHTML = `<thead><tr><th>방향</th><th>진입일</th><th>진입가</th><th>청산일</th><th>청산가</th><th>보유일</th><th>수익률</th></tr></thead><tbody>` +
+    tr.map(t=>`<tr><td>${t.side==="long"?"매수":"공매도"}</td><td>${t.entry_date}</td><td>${t.entry_px.toLocaleString(undefined,{maximumFractionDigits:1})}</td><td>${t.exit_date}</td><td>${t.exit_px.toLocaleString(undefined,{maximumFractionDigits:1})}</td><td>${t.bars}</td><td>${pill(t.ret_pct)}</td></tr>`).join("") + "</tbody>";
+}
+
+function renderWF(){
+  const names = {ma_cross:"이동평균 교차", vol_breakout:"변동성 돌파", rsi_reversion:"RSI 역추세"};
+  const W0 = Object.values(D.walk_forward); const split = W0[0].split_date;
+  $("wfNote").textContent = `앞 70%(${D.start} ~ ${split})에서 파라미터 조합을 모두 돌려 샤프가 가장 높은 값을 고른 뒤, 그 값을 처음 보는 뒤 30%(${split} ~ ${D.end})에 그대로 적용했습니다. 학습구간 성적이 검증구간에서 유지되지 않으면 과거에 맞춘 우연일 가능성이 큽니다.`;
+  const vals = W0.flatMap(w => [w.in_sample.sharpe, w.out_of_sample.sharpe, w.oos_buy_and_hold?.sharpe ?? 0]);
+  const amp = Math.max(1.5, ...vals.map(Math.abs));
+  const bar = (label, v, color) => { const z = 50, w = Math.abs(v)/amp*50; return `<div class="bar"><span>${label}</span><div class="track"><span class="zero" style="left:${z}%"></span><span class="fill" style="left:${v>=0?z:z-w}%;width:${w}%;background:${color}"></span></div><span class="num" style="text-align:right">${v.toFixed(2)}</span></div>`; };
+  $("wf").innerHTML = Object.entries(D.walk_forward).map(([k,w]) => {
+    const drop = w.out_of_sample.sharpe < w.in_sample.sharpe / 2;
+    const p = Object.entries(w.best_params).map(([a,b])=>`${a}=${b}`).join(", ");
+    return `<div class="wfc"><div class="t"><b>${names[k]||k}</b><span class="pill ${drop?"bad":"good"}">${drop?"샤프 절반 이하로 급락":"성적 유지"}</span></div>
+      <div class="num" style="font-size:.75rem;color:var(--ink-3)">고른 값 ${p} · 조합 ${w.grid.length}개</div>
+      <div class="bars">${bar("학습 샤프", w.in_sample.sharpe, "var(--base)")}${bar("검증 샤프", w.out_of_sample.sharpe, "var(--accent)")}</div>
+      <p class="note">검증구간 수익 <b class="num">${fmtP(w.out_of_sample.total_return_pct)}</b> · 같은 기간 보유 <span class="num">${fmtP(w.oos_buy_and_hold?.total_return_pct)}</span> · 거래 ${w.out_of_sample.trades}회</p></div>`;
+  }).join("");
+}
+render(); renderWF();
+</script>
