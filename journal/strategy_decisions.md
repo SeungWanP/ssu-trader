@@ -56,3 +56,4 @@
 | 2026-11-16 15:09 (보충) | 막바지 선물 시작 11/23 → 11/17 앞당김 | 사전 등록 9·11 이 시작 시점도 후보로 넣어 고름: 지금부터 +1.33%(−10% 2.4%) vs 막바지 6거래일 +1.00%(1.9%), 둘 다 위험 기준 통과 → 평균 최대인 지금부터. 급락 국면 뒤 반등이 14일에 걸쳐 쌓임 | report/backtest_overlay_full.csv · report/objectivity_review_2026-11-16.md 14절 |
 | 2026-11-16 16:45 | 막바지 선물 상품 BTCUSDT.P 유지 (ETH·SOL·XRP 아님) | 주인 요청. 같은 규칙·계산 공통 기간: BTC +1.14%(−10% 1.2%) vs ETH −0.17%(6.0%)·SOL +0.63%(10.8%)·XRP +0.67%(5.7%) | report/preregistration_alt_futures.md(79e8d35) · report/backtest_alt_futures.md |
 | 2026-11-16 16:45 | 주식 주문 시각 14:40 → 14:45 | 주인 결정(종가에 더 가깝게). 바깥 예약 14:45·14:55, GitHub 14:45·14:52·15:04 | journal/2026-11-16.md 16:45 |
+| 2026-11-19 11:25 | (검토) 비트코인 롱 확대 → 검증 결과 지금 그대로가 나음 | 주인 확대 제안 → 사전 등록 15: 수익−MDD 기준 늘린 5개 모두 지금보다 낮음(25%×2배 수익 +0.22%p · MDD +0.78%p) | report/preregistration_expand.md(28afb0f) · report/backtest_expand.md |
