@@ -30,6 +30,12 @@ def main() -> int:
         print(f"- {lab}: {k.sum()}일 · BTC 평균 {np.mean(b[k])*100:+.2f}% · 같이 오른 비율 {np.mean(b[k] > 0):.0%}")
     lead = np.corrcoef(n[:-1][m20[1:]], b[1:][m20[1:]])[0, 1]
     print(f"\n## 선행: 오늘 나스닥 → 다음 거래일 BTC 상관 (2020~) {lead:+.3f}")
+
+    print("\n## 나스닥 급등 다음 날 (2020~, 되돌림 확인)")
+    for th in (0.015, 0.02, 0.03):
+        k = np.where(m20[:-1] & (n[:-1] >= th))[0]
+        print(f"- 나스닥 +{th*100:.1f}% 이상 다음 거래일: {len(k)}번 · 나스닥 평균 {np.mean(n[k+1])*100:+.2f}%(내린 비율 {np.mean(n[k+1] < 0):.0%}) · BTC 평균 {np.mean(b[k+1])*100:+.2f}%(내린 비율 {np.mean(b[k+1] < 0):.0%})")
+    print(f"- 비교: 아무 날 다음 거래일 나스닥 평균 {np.mean(n[1:][m20[1:]])*100:+.2f}% · BTC {np.mean(b[1:][m20[1:]])*100:+.2f}%")
     return 0
 
 
