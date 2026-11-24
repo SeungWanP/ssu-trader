@@ -151,6 +151,7 @@ def main() -> int:
     KF = bm.FEE["kospi"]
     CANDS = [(r, k, w, L) for (r, k) in ((0.2, 0.0), (0.4, 0.0), (0.6, 0.0), (0.2, 0.3)) for w in (0.2, 0.3, 0.4, 0.5) for L in (2, 3)
              if r + k + w <= 1.0 + 1e-9]
+    CANDS += [(0.0, 0.0, w, L) for w in (0.2, 0.3, 0.4, 0.5, 0.6, 0.8) for L in (2, 3)]      # 사전 등록 16-1: 역추세 0%
     starts = [s for s in range(NS) if ci(EV[s]) >= 130 and crash_at(ci(EV[s]))]
     kbear = np.array([kreg.get(EV[s]) in ("BEAR", "CRASH") for s in starts])
     K, n = len(CANDS), len(starts)
@@ -162,7 +163,7 @@ def main() -> int:
         rv = RV[s + WIN] / RV[s]
         ki = KI[s + WIN] / KI[s]
         for c, (r, k, w, L) in enumerate(CANDS):
-            cost = max(0.0, r - 0.2) * KF + k * KF + max(0.0, w - 0.2) * FXC + FEE * max(0.0, w * L - 0.4)
+            cost = abs(r - 0.2) * KF + k * KF + max(0.0, w - 0.2) * FXC + FEE * max(0.0, w * L - 0.4)
             fp = fpc[L][-1]
             end = r * rv + k * ki + w * fp + (1 - r - k - w) - cost
             R[c, j] = end - 1
@@ -177,7 +178,7 @@ def main() -> int:
     best = max(range(K), key=lambda c: (S[c]["p17"], S[c]["mean"]))
     top = [c for c in range(K) if S[best]["p17"] - S[c]["p17"] <= 0.01]
     pick = max(top, key=lambda c: S[c]["mean"])
-    nm = lambda c: (f"역추세 {int(CANDS[c][0]*100)}%" + (f" + 지수 {int(CANDS[c][1]*100)}%" if CANDS[c][1] else "")  # noqa: E731
+    nm = lambda c: ((f"역추세 {int(CANDS[c][0]*100)}%" if CANDS[c][0] else "역추세 없음") + (f" + 지수 {int(CANDS[c][1]*100)}%" if CANDS[c][1] else "")  # noqa: E731
                     + f" · 선물 {int(CANDS[c][2]*100)}%×{CANDS[c][3]}배" + (" (지금)" if CANDS[c] == (0.2, 0.0, 0.2, 2) else ""))
     pc = lambda v: f"{v*100:+.2f}%"  # noqa: E731
     order = sorted(range(K), key=lambda c: (-S[c]["p17"], -S[c]["mean"]))
