@@ -5,7 +5,8 @@
 ## 1. 지금 전략의 근거 (11/16 기준)
 | 파일 | 무엇 |
 |---|---|
-| objectivity_review_2026-11-16.md | **한 문서로 모은 최종 전략과 근거** (요약표 + 0~17절). 보고서는 여기서 시작 |
+| **retrospective_notes.md** | **회고 뼈대: 사람·AI 역할, 결정 흐름(주인 질문 → Claude 근거 → 결정), 직관과 시행착오, 하지 않은 것, 의견이 달랐던 것, AI 활용 교훈** |
+| objectivity_review_2026-11-16.md | 한 문서로 모은 전략과 근거 (요약표 + 0~18절) |
 | 전략노트.md | 제출용 전략 노트 초안 (11/16 갱신) |
 | strategy_research.md · strategy_backtest.md | 적응형 코스피 규칙(1,152개 조합)을 고른 근거 |
 | backtest_overfit.md (+ preregistration_overfit.md) | 적응형 규칙 과적합 검정 — PBO 0.01, 유지 |
@@ -16,6 +17,8 @@
 | backtest_robust_endgame.md (+ preregistration_robust_endgame.md) | 막바지 선물 강건성 (사전 등록 12) |
 | backtest_stoploss.md (+ preregistration_stoploss.md) | 손절선 없음 (사전 등록 13) |
 | backtest_alt_futures.md (+ preregistration_alt_futures.md) | 상품 BTCUSDT.P (사전 등록 14) |
+| backtest_expand.md (+ preregistration_expand.md) | 11/19 손실 중 롱 확대 안 함 (사전 등록 15) |
+| backtest_rank.md (+ preregistration_rank.md) | 11/24 마지막 4거래일 20등 안 목표, 수익만 — 선물 50%×3배 (사전 등록 16·16-1) |
 | market_checks_2026-11-16.md | 비트코인 이평선 거리·반등 통계(비용 포함) 등 시장 점검 |
 | backtest_ta.md (+ preregistration_ta.md) | 기술적 지표를 넣지 않는 근거 (사전 등록 10) |
 | backtest_oos*.md (+ preregistration_oos/full/return/median/week.md) | 다른 배분이 낫다는 근거 없음 (사전 등록 1~5) |
