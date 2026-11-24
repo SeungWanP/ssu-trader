@@ -175,8 +175,10 @@ def fut_state(obj, sym: str) -> tuple[float, float]:
 
 
 def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equity: float, mark: float | None,
-                 krw_per_usdt: float | None, risk: dict, entered_open: bool) -> tuple[list, list]:
-    """막바지 선물. 단계: convert(KRW→USDT) → fut_transfer(현물→선물 증거금) → fut_order. 돌려주는 것 (단계, 건너뛴 이유)."""
+                 krw_per_usdt: float | None, risk: dict, entered_open: bool, resize: float | None = None) -> tuple[list, list]:
+    """막바지 선물. 단계: convert(KRW→USDT) → fut_transfer(현물→선물 증거금) → fut_order. 돌려주는 것 (단계, 건너뛴 이유).
+    resize: 같은 방향 포지션을 설정(weight × leverage) 크기로 키우는 비율(0~1). 평소(None)에는 진입 수량을 그대로 둔다 —
+    가격이 빠질 때 자동으로 채우면 물타기가 되기 때문(11/21). 11/24 주인 결정으로 크기를 키울 때만 명시적으로 켠다."""
     steps, skip = [], []
     if not e:
         return steps, skip
@@ -209,6 +211,29 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
         if not want:
             return steps, skip
     elif have == want:
+        if want and resize:
+            tgt = e["weight"] * L * equity / krw_per_usdt                    # 목표 명목 (USDT)
+            cur = abs(pos_qty) * mark
+            if tgt > cur * 1.03:
+                add_n = resize * (tgt - cur)
+                need = add_n / L * 1.003                                     # 늘리는 몫 증거금 (+수수료 여유)
+                if fut_usdt + 1e-9 < need:
+                    move = math.ceil((need - fut_usdt) * 100) / 100
+                    if move * 0.995 <= spot_usdt + 1e-9 < move:
+                        move = math.floor(spot_usdt * 100) / 100
+                    if spot_usdt + 1e-9 < move:
+                        krw = math.ceil((move - spot_usdt) * krw_per_usdt * 1.0105 / 10_000) * 10_000
+                        ccap = min(risk["max_convert_krw"], risk["max_order_krw"]) * 0.95
+                        n = max(1, math.ceil(krw / ccap))
+                        for i in range(n):
+                            steps.append({"type": "convert", "from": "KRW", "to": "USDT", "amount": math.ceil(krw / n / 10_000) * 10_000,
+                                          "dryRun_first": True, "note": f"{tag} 선물 크기 키우기용 USDT (KRW→USDT 1.05%)" + (f" ({i+1}/{n} 분할)" if n > 1 else "")})
+                    steps.append({"type": "fut_transfer", "asset": "USDT", "amount": move,
+                                  "note": f"{tag} 크기 키우기 증거금 {move:,.2f} USDT 추가 (격리)"})
+                steps += orders("buy" if want > 0 else "sell", add_n / mark * 0.995,
+                                f"{sig} → 크기 키우기 {resize:.0%}: 명목 {cur:,.0f} → 목표 {tgt:,.0f} USDT (증거금 {e['weight']*100:.0f}% × {L}배, "
+                                f"11/24 주인 결정 '20등 안 · 수익만', 사전 등록 16)")
+                return steps, skip
         if want:
             skip.append(f"막바지 선물: {'롱' if want > 0 else '숏'} {abs(pos_qty):g} BTC 유지")
         return steps, skip
@@ -355,7 +380,7 @@ def endgame_gate(e: dict, fut_pos: float, approval: str) -> tuple[dict | None, s
                   if approval == "pending" else "막바지 선물: 주인이 거절함 — 들어가지 않음")
 
 
-def build(st: dict, portfolio: Path, equity: float, futures: dict | None = None) -> dict:
+def build(st: dict, portfolio: Path, equity: float, futures: dict | None = None, resize: float | None = None) -> dict:
     """주문 계획을 만들어 state/order_plan.json 에 쓰고 돌려준다 (execute_plan.py 도 이걸 부른다)."""
     risk = json.loads((ROOT / "risk.json").read_text(encoding="utf-8"))
     sl = (json.loads((ROOT / "config" / "strategy.json").read_text(encoding="utf-8")).get("execution") or {}).get("slice_krw")
@@ -399,7 +424,7 @@ def build(st: dict, portfolio: Path, equity: float, futures: dict | None = None)
         spot_left = wallets(portfolio).get("USDT", 0.0) - sum(x.get("est_krw", 0) for x in res.get("btc_steps", [])
                                                            if x["type"] == "spot" and x["side"] == "buy") / (kpu or 1)
         eg_state = json.loads((ROOT / "state" / "endgame.json").read_text(encoding="utf-8")) if (ROOT / "state" / "endgame.json").exists() else {}
-        steps, skip = plan_endgame(e, fut_pos, fut_usdt, max(0.0, spot_left), equity, mark, kpu, risk, bool(eg_state.get("open")))
+        steps, skip = plan_endgame(e, fut_pos, fut_usdt, max(0.0, spot_left), equity, mark, kpu, risk, bool(eg_state.get("open")), resize)
         res["fut_steps"] = steps
         res["skipped"] += skip
     out = ROOT / "state" / "order_plan.json"

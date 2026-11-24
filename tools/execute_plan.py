@@ -160,6 +160,8 @@ def main():
     ap.add_argument("--simulate", action="store_true", help="서버에 보내지 않고 가짜 체결로 흐름만 시험")
     ap.add_argument("--futures-only", action="store_true",
                     help="막바지 선물만 (매일 09:10, 주말 포함): 방금 확정된 비트코인 일봉으로 방향을 다시 정하고 선물 단계만 실행")
+    ap.add_argument("--resize", type=float, default=None,
+                    help="막바지 선물을 설정 크기(weight×leverage)로 키우는 비율 0~1 (11/24 주인 결정, --futures-only 와 함께). 평소에는 수량 유지")
     a = ap.parse_args()
     if a.simulate:
         os.environ["SSU_SIMULATE"] = "1"
@@ -208,7 +210,7 @@ def main():
         (STATE / "rules.json").write_text(json.dumps(fetch("/api/rules"), ensure_ascii=False, indent=1), encoding="utf-8")
     except Exception:  # noqa: BLE001
         pass
-    res = po.build(st, STATE / "portfolio.json", equity, futures)
+    res = po.build(st, STATE / "portfolio.json", equity, futures, resize=a.resize if a.futures_only else None)
     k_orders, b_steps = res["orders"], res.get("btc_steps", [])
     if a.futures_only:                                        # 코스피·비트코인 현물은 14:40 실행이 한다
         k_orders, b_steps = [], []

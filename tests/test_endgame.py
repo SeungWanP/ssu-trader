@@ -211,5 +211,18 @@ check("USDT 0.008% 모자람: 환전 없이 있는 만큼 이체", _s[0]["type"]
 _s, _ = plan_endgame(_e, 0, 0, 1400000.0, 9799600562, 64500, _k, _r, False)
 check("USDT 5% 모자람: 모자란 만큼 환전부터", _s[0]["type"] == "convert")
 
+# 12. 11/24 주인 결정: 크기 키우기는 --resize 로만 (평소엔 수량 유지 = 물타기 안 함)
+_e2 = {**_e, "weight": 0.5, "leverage": 3}
+_k2 = 1341.4
+_s, _sk = plan_endgame(_e2, 45.035, 4329.46, 5547.86, 9505816747, 60593.8, _k2, _r, True)
+check("resize 없으면 같은 방향 수량 유지", not _s and any("유지" in x for x in _sk))
+_s, _ = plan_endgame(_e2, 45.035, 4329.46, 5547.86, 9505816747, 60593.8, _k2, _r, True, 0.5)
+_add = sum(x["qty"] for x in _s if x["type"] == "fut_order")
+_tgt = 0.5 * 3 * 9505816747 / _k2 / 60593.8
+check("resize 0.5: 목표와의 차이의 절반만 추가", abs(_add - 0.5 * (_tgt - 45.035) * 0.995) < 0.05 and _s[0]["type"] == "convert")
+check("resize 주문은 전부 같은 방향(buy)·3배", all(x["side"] == "buy" and x["leverage"] == 3 for x in _s if x["type"] == "fut_order"))
+_s, _ = plan_endgame(_e2, _tgt, 4329.46, 5547.86, 9505816747, 60593.8, _k2, _r, True, 1.0)
+check("이미 목표 크기면 resize 해도 주문 없음", not _s)
+
 print(f"{ok} 통과 · {bad} 실패")
 sys.exit(1 if bad else 0)
