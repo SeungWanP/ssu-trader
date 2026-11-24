@@ -52,6 +52,9 @@ def say(s: str):
 
 
 def hook(name: str, ev: dict) -> tuple[int, str]:
+    if name == "order_log.py" and os.environ.get("SSU_SIMULATE") and not os.environ.get("SSU_FIXTURES"):
+        # 실제 저장소에서 돌린 시험(가짜 체결)은 장부에 쓰지 않는다 (11/24 사고: 시험 75건이 장부에 들어감). 시험용 가짜 저장소(SSU_FIXTURES)에서는 써서 검사한다
+        return 0, ""
     p = subprocess.run([sys.executable, str(HOOKS / name)], input=json.dumps(ev, ensure_ascii=False),
                        capture_output=True, text=True, env={**os.environ, "CLAUDE_PROJECT_DIR": str(ROOT)})
     return p.returncode, (p.stderr or p.stdout).strip()

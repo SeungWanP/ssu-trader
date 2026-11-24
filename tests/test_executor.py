@@ -179,5 +179,19 @@ check("본인 계좌 조회는 캐시 안 함", fresh)
 (proj / "state" / ".cache_api_leaderboard.json").write_text(json.dumps([{"cached": 1}]))
 check("총자산(순위표)은 3초 캐시", hc.fetch("/api/leaderboard") == [{"cached": 1}])
 
+# 11/24 사고: 실제 저장소에서 돌린 시험(SSU_SIMULATE, 가짜 저장소 아님)은 장부에 쓰지 않는다
+import importlib  # noqa: E402
+_o = {k: os.environ.get(k) for k in ("SSU_SIMULATE", "SSU_FIXTURES")}
+os.environ["SSU_SIMULATE"] = "1"
+os.environ.pop("SSU_FIXTURES", None)
+import execute_plan as _xp  # noqa: E402
+importlib.reload(_xp)
+check("실제 저장소 시험 실행은 장부(order_log) 건너뜀", _xp.hook("order_log.py", {"tool_name": "x"}) == (0, ""))
+for _k, _v in _o.items():
+    if _v is None:
+        os.environ.pop(_k, None)
+    else:
+        os.environ[_k] = _v
+
 print(f"{ok} 통과 · {bad} 실패")
 sys.exit(1 if bad else 0)
