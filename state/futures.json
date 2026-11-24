@@ -2,7 +2,7 @@
  "wallets": {
   "BTC": 0,
   "ETH": 0,
-  "USDT": 4329.456052566381
+  "USDT": 4166.113682475039
  },
  "positions": [
   {
@@ -12,24 +12,43 @@
    "marginMode": "isolated",
    "qty": 45.035,
    "entry": 64632.58646492902,
-   "mark": 60388.36267391,
+   "mark": 60295.29432609,
    "leverage": 2,
    "isolatedMargin": 1455364.2657240387,
-   "unrealized": -191138.6184285417,
-   "maintMargin": 16177.334434626988,
+   "unrealized": -195329.95147261544,
+   "maintMargin": 16150.09076984051,
    "liquidationPrice": 32494.19809250949,
    "liquidationNote": null,
-   "fundingPaid": -1504.1839576716106,
+   "fundingPaid": -1667.5263277629526,
    "realized": 0,
    "asset": "USDT",
-   "notional": 2719589.9130195365,
-   "marginBalance": 1264225.647295497,
-   "fundingRate": 6.611e-05,
-   "nextFunding": 1795507200000
+   "notional": 2715398.579975463,
+   "marginBalance": 1260034.3142514233,
+   "fundingRate": 4.458e-05,
+   "nextFunding": 1795536000000
   }
  ],
- "equityKrw": 1703575596.4678133,
+ "equityKrw": 1695204370.851833,
  "events": [
+  {
+   "id": 1062,
+   "student_id": "s32",
+   "symbol": "BTCUSDT.P",
+   "kind": "funding",
+   "margin_mode": "isolated",
+   "qty": 45.035,
+   "entry_price": null,
+   "mark": 60379.71431884,
+   "margin_balance": null,
+   "maint_margin": null,
+   "bracket": null,
+   "amount": -163.34237009134196,
+   "asset": "USDT",
+   "note": "펀딩비율 0.0060% · 지급",
+   "ts": 1795507212559,
+   "actor_id": null,
+   "actor_label": null
+  },
   {
    "id": 1047,
    "student_id": "s32",
