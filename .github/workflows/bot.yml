@@ -110,6 +110,7 @@ jobs:
             futures-probe) python tools/futures_probe.py ;;   # 선물 이체·주문 값 확인 (읽기만, 주문 없음)
             equity-check) python tools/equity_check.py ;;   # 총자산에 선물 미실현 손익이 들어가는지 (읽기만)
             leaderboard) python tools/leaderboard_dump.py ;;   # 공개 순위표 (읽기만)
+            btc-ndx) python tools/btc_ndx_corr.py ;;   # 비트코인·나스닥 상관 (읽기만)
             endgame-grid) python tools/backtest_endgame_grid.py ;;   # 남은 기간 선택지 전수 백테스트 (주문 없음)
             competition) python tools/backtest_competition.py ;;   # 대회 채점 기준 결합 백테스트 (주문 없음)
             boost) python tools/backtest_boost.py ;;   # 막판 수익 올리기 선택지 백테스트 (주문 없음)
