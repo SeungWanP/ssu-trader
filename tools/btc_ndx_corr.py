@@ -14,6 +14,7 @@ def main() -> int:
     r = np.log(df).diff().dropna()                      # 나스닥 거래일만 (주말 BTC 변화는 월요일에 합쳐짐)
     b, n = r["BTC-USD"].values, r["^NDX"].values
     print(f"기간 {r.index[0].date()}~{r.index[-1].date()} · {len(r)}일\n")
+    print("최근 3거래일 나스닥100 / BTC 일간: " + " · ".join(f"{d.date()} {n_*100:+.2f}% / {b_*100:+.2f}%" for d, n_, b_ in zip(r.index[-3:], r["^NDX"].values[-3:], r["BTC-USD"].values[-3:])))
     print("| 연도 | 같은 날 상관 | 나스닥 1% 오를 때 BTC 평균 반응(베타) |")
     print("|---:|---:|---:|")
     for y in sorted(set(r.index.year)):
