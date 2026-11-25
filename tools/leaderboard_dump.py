@@ -19,7 +19,7 @@ def main() -> int:
         print(f"| {r.get('rank', i)} | {r.get('nickname')} | {r.get('returnPct')} | {r.get('maxDrawdownPct')} |")
     if rows:
         print("한 줄 키:", list(rows[0].keys()))
-    want = sys.argv[1] if len(sys.argv) > 1 else "나를이겨보아라"
+    want = sys.argv[1] if len(sys.argv) > 1 else "이겨보"
     hit = [r for r in rows if want in json.dumps(r, ensure_ascii=False)]
     print(f"'{want}' 찾기:", json.dumps(hit, ensure_ascii=False)[:600] if hit else "순위표에 없음")
     if isinstance(raw, dict):
