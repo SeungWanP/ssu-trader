@@ -150,8 +150,8 @@ def main() -> int:
     starts = [s for s in range(NS) if ci(EV[s]) >= 130 and crash_at(ci(EV[s]))]
     n = len(starts)
     G10, G23, L16 = 0.0999, 0.023, -0.0162
-    out = {"A": [], "B": [], "C": []}
-    lq = {"A": 0, "B": 0, "C": 0}
+    out = {"A": [], "B": [], "C": [], "D": [], "E": []}
+    lq = {"A": 0, "B": 0, "C": 0, "D": 0, "E": 0}
     trig = 0
     for s in starts:
         i0, i1 = ci(EV[s]), ci(EV[s + WIN])
@@ -161,24 +161,31 @@ def main() -> int:
         A = [0.2 * rv[jj] + 0.5 * fdv[jj] + 0.3 for jj in range(WIN + 1)]
         costB = 0.2 * KF + 0.3 * FXC + FEE * (2.4 - 1.5) + 0.0003 * (2.4 - 1.5)
         B = [0.8 * fdv[jj] + 0.2 - costB for jj in range(WIN + 1)]
-        C = list(B)
-        for jj in range(1, WIN + 1):
-            if C[jj] - 1 >= G10 and jj < WIN:
-                trig += 1
-                cut = 0.001 * 0.9 * C[jj]
-                C = C[:jj + 1] + [(C[jj] - cut) * A[k] / A[jj] for k in range(jj + 1, WIN + 1)]
-                break
-        for k, path in (("A", A), ("B", B), ("C", C)):
+        def lock(X, add_n):
+            X = list(X)
+            for jj in range(1, WIN + 1):
+                if X[jj] - 1 >= G10 and jj < WIN:
+                    cut = 0.001 * add_n * X[jj]
+                    return X[:jj + 1] + [(X[jj] - cut) * A[k] / A[jj] for k in range(jj + 1, WIN + 1)], True
+            return X, False
+        C, hit = lock(B, 0.9)
+        trig += hit
+        mD = 0.745                                              # 16-3: 역추세 20% + 남은 원화 → 증거금 약 74.5%
+        costD = (mD - 0.5) * FXC + (FEE + 0.0003) * (mD * 3 - 1.5)
+        D = [0.2 * rv[jj] + mD * fdv[jj] + (1 - 0.2 - mD) - costD for jj in range(WIN + 1)]
+        E, _ = lock(D, mD * 3 - 1.5)
+        for k, path in (("A", A), ("B", B), ("C", C), ("D", D), ("E", E)):
             out[k].append(path[-1] - 1)
             if fdv[-1] == 0:
                 lq[k] += 1
     pc = lambda v: f"{v*100:+.2f}%"  # noqa: E731
-    nm = {"A": "(A) 지금 그대로: 역추세 20% + 선물 50%×3배", "B": "(B) 역추세 다 팔고 선물 80%×3배", "C": "(C) B + 교수님 선(+10%) 넘으면 50%×3배로 축소"}
+    nm = {"A": "(A) 지금 그대로: 역추세 20% + 선물 50%×3배", "B": "(B) 역추세 다 팔고 선물 80%×3배", "C": "(C) B + 교수님 선(+10%) 넘으면 50%×3배로 축소",
+          "D": "(D) 역추세 20% 유지 + 남은 원화로 선물 약 74.5%×3배", "E": "(E) D + 교수님 선 넘으면 50%×3배로 축소"}
     Lx = ["# 80%×3배 확대 + 교수님 앞서면 축소 — 사전 등록 16-2 그대로 (report/preregistration_rank.md)", "",
           f"실행 {dt.date.today()} · 3거래일 구간 · 시작일이 BTC 급락 국면인 날 {n}개 · 펀딩비 {FU['src']} · (C) 축소가 걸린 구간 {trig}개", "",
           "| 선택지 | +10% 이상 (교수님 선) | +2.3% 이상 (19등) | −1.6% 이하 (21등 아래) | 평균 | 중앙값 | 최악 | 강제청산 |",
           "|---|---:|---:|---:|---:|---:|---:|---:|"]
-    for k in ("A", "B", "C"):
+    for k in ("A", "B", "C", "D", "E"):
         x = np.array(out[k])
         Lx.append(f"| {nm[k]} | {(x >= G10).mean():.0%} | {(x >= G23).mean():.0%} | {(x <= L16).mean():.0%} | {pc(x.mean())} | {pc(np.median(x))} | {pc(x.min())} | {lq[k]/n:.1%} |")
     Lx += ["", "## 한계", "- 하루 끝(코스피 종가 시각)에만 교수님 선을 확인한다고 근사. 실제 축소는 1시간마다 확인 예정이라 더 빠를 수 있다.",
