@@ -110,6 +110,7 @@ jobs:
             futures-probe) python tools/futures_probe.py ;;   # 선물 이체·주문 값 확인 (읽기만, 주문 없음)
             equity-check) python tools/equity_check.py ;;   # 총자산에 선물 미실현 손익이 들어가는지 (읽기만)
             leaderboard) python tools/leaderboard_dump.py ;;   # 공개 순위표 (읽기만)
+            site-scan) python tools/site_scan.py ;;   # 사이트에서 교수님 계정·API 찾기 (읽기만)
             btc-ndx) python tools/btc_ndx_corr.py ;;   # 비트코인·나스닥 상관 (읽기만)
             futures-dryrun) python tools/futures_dryrun.py ;;   # 선물 주문 견적만 (주문 없음)
             endgame-resize-half) python tools/execute_plan.py --futures-only --resize 0.5 ;;   # 막바지 선물 크기 키우기 절반 (11/24 주인 결정)
