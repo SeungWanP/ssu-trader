@@ -157,10 +157,10 @@ def main() -> int:
         i0, i1 = ci(EV[s]), ci(EV[s + WIN])
         f3 = fut(i0, i1, 3)                                     # 선물 몫 가치(시작 1, 달력일별)
         rv = [RV[s + jj] / RV[s] for jj in range(WIN + 1)]
-        fd = [f3[ci(EV[s + jj]) - i0] for jj in range(WIN + 1)]  # 거래일 끝마다 선물 몫
-        A = [0.2 * rv[jj] + 0.5 * fd[jj] + 0.3 for jj in range(WIN + 1)]
+        fdv = [f3[ci(EV[s + jj]) - i0] for jj in range(WIN + 1)]  # 거래일 끝마다 선물 몫
+        A = [0.2 * rv[jj] + 0.5 * fdv[jj] + 0.3 for jj in range(WIN + 1)]
         costB = 0.2 * KF + 0.3 * FXC + FEE * (2.4 - 1.5) + 0.0003 * (2.4 - 1.5)
-        B = [0.8 * fd[jj] + 0.2 - costB for jj in range(WIN + 1)]
+        B = [0.8 * fdv[jj] + 0.2 - costB for jj in range(WIN + 1)]
         C = list(B)
         for jj in range(1, WIN + 1):
             if C[jj] - 1 >= G10 and jj < WIN:
@@ -170,7 +170,7 @@ def main() -> int:
                 break
         for k, path in (("A", A), ("B", B), ("C", C)):
             out[k].append(path[-1] - 1)
-            if fd[-1] == 0:
+            if fdv[-1] == 0:
                 lq[k] += 1
     pc = lambda v: f"{v*100:+.2f}%"  # noqa: E731
     nm = {"A": "(A) 지금 그대로: 역추세 20% + 선물 50%×3배", "B": "(B) 역추세 다 팔고 선물 80%×3배", "C": "(C) B + 교수님 선(+10%) 넘으면 50%×3배로 축소"}
