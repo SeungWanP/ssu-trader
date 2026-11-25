@@ -224,5 +224,33 @@ check("resize 주문은 전부 같은 방향(buy)·3배", all(x["side"] == "buy"
 _s, _ = plan_endgame(_e2, _tgt, 4329.46, 5547.86, 9505816747, 60593.8, _k2, _r, True, 1.0)
 check("이미 목표 크기면 resize 해도 주문 없음", not _s)
 
+# 13. 11/26 주인 결정: 교수님을 앞서면 선물 정리 (사전 등록 16-4, tools/rival_check.py)
+import tempfile  # noqa: E402
+
+import rival_check  # noqa: E402
+_rows = [{"id": "me", "nickname": "배스킨로빈슨", "returnPct": -8.47, "equityKrw": 9.153e9},
+         {"id": "testcrew", "nickname": "김장군", "returnPct": -6.65, "equityKrw": 9.335e9},
+         {"id": "x", "nickname": "해뇨띠", "returnPct": -10.63, "equityKrw": 8.937e9}]
+_c = rival_check.compare(_rows, "배스킨로빈슨", "testcrew", 0)
+check("교수님 뒤면 정리 안 함", _c["ok"] and not _c["ahead"] and _c["our_rank"] == 2 and _c["rival_rank"] == 1)
+_rows[0].update(returnPct=-6.60, equityKrw=9.340e9)
+check("교수님보다 총자산이 조금이라도 많으면 정리", rival_check.compare(_rows, "배스킨로빈슨", "testcrew", 0)["ahead"])
+check("앞선 폭이 기준(0.5%p)보다 작으면 정리 안 함", not rival_check.compare(_rows, "배스킨로빈슨", "testcrew", 0.5)["ahead"])
+check("교수님을 순위표에서 못 찾으면 아무것도 안 함", not rival_check.compare(_rows, "배스킨로빈슨", "nobody", 0)["ok"])
+with tempfile.TemporaryDirectory() as _d:
+    check("정리 표시 없으면 None", rival_check.locked(Path(_d)) is None)
+    (Path(_d) / "state").mkdir()
+    (Path(_d) / "state" / "lockin.json").write_text('{"at": "2026-11-27T10:00:00+09:00", "diff_pct": 0.05}', encoding="utf-8")
+    check("정리 표시 읽기", rival_check.locked(Path(_d))["diff_pct"] == 0.05)
+_lk = {"our_ret": -6.6, "rival_ret": -6.65, "diff_pct": 0.05}
+_e3 = autopilot.endgame_state(EG, False, "approved", {"side": "long"}, crs)
+_e3["lockin"] = _lk
+_s, _ = plan_endgame({**_e2, **{k: _e3[k] for k in ("active", "side", "weight")}, "lockin": _lk}, 175.664, 0.0, 0.0, 9.34e9, 61000, _k2, _r, True)
+check("교수님 추월 → 롱 175.664 전부 청산(매도), 새 진입 없음",
+      _s and all(x["side"] == "sell" for x in _s) and abs(sum(x["qty"] for x in _s) - 175.664) < 1e-3)
+check("청산 주문 이유에 교수님 추월·사전 등록 16-4", all("교수님 추월" in x["note"] and "16-4" in x["note"] for x in _s))
+_s, _ = plan_endgame({**_e2, "active": False, "side": None, "weight": 0, "lockin": _lk}, 0.0, 0.0, 0.0, 9.34e9, 61000, _k2, _r, True)
+check("정리 뒤에는 다시 안 들어감", not _s)
+
 print(f"{ok} 통과 · {bad} 실패")
 sys.exit(1 if bad else 0)

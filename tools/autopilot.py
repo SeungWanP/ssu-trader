@@ -220,7 +220,11 @@ def main():
             closes_eg = btc_sleeve.load()
         except Exception:  # noqa: BLE001
             closes_eg = {}
-        st["endgame"] = endgame_state(eg, eg_active, eg_appr, prev.get("endgame") or {}, closes_eg)
+        import rival_check                      # 11/26: 교수님을 앞서면 선물만 정리 (다른 몫 비율은 그대로)
+        lk = rival_check.locked(ROOT) if eg.get("lockin") else None
+        st["endgame"] = endgame_state(eg, eg_active and not lk, eg_appr, prev.get("endgame") or {}, closes_eg)
+        if lk:
+            st["endgame"]["lockin"] = lk
     dg = cfg.get("dividend_guard") or {}
     if dg.get("enabled"):                       # 배당락 피하기: 목표·보유 종목의 다가오는 배당 (DART)
         held_codes = []

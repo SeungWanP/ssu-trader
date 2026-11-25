@@ -26,9 +26,9 @@ def check(name, cond):
 cfg0 = load_config()
 sl = cfg0["sleeves"]
 NR = sl["rev"]["N"]
-check("설정: 적응형 55 · 역추세 25(10종목) · 비트코인 20 · 막바지 20%(나머지 ×0.8)",
+check("설정: 적응형 55 · 역추세 25(10종목) · 비트코인 20 · 막바지 50%×3배(11/24 주인 결정, 나머지 ×0.8)",
       sl["kospi"] == 0.55 and sl["rev"]["weight"] == 0.25 and sl["rev"]["N"] == 10 and sl["btc"]["weight"] == 0.2
-      and sl["endgame"]["weight"] == 0.2 and sl["endgame"]["others_scale"] == 0.8)
+      and sl["endgame"]["weight"] == 0.5 and sl["endgame"]["leverage"] == 3 and sl["endgame"]["others_scale"] == 0.8)
 check("설정: 예전 kospi_override·kospi_during 없음", "kospi_override" not in sl and "kospi_during" not in sl["endgame"])
 
 cal, PX, IDX = synth(7)
@@ -91,8 +91,8 @@ ap.load_config = lambda: {**cfg0, "start": 300, "sleeves": {**cfg0["sleeves"], "
                           "start": eg_day.isoformat(), "end": (eg_day + dt.timedelta(days=7)).isoformat()}}}
 ap.main()
 st = json.loads(ap.STATE.read_text(encoding="utf-8"))
-check("막바지: 역추세 20%·비트코인 16%·선물 20%", abs(st["rev"]["weight"] - 0.2) < 1e-9
-      and abs(st["btc"]["target_weight"] - 0.16) < 1e-9 and st["endgame"]["active"] and st["endgame"]["weight"] == 0.2)
+check("막바지: 역추세 20%·비트코인 16%·선물 50%", abs(st["rev"]["weight"] - 0.2) < 1e-9
+      and abs(st["btc"]["target_weight"] - 0.16) < 1e-9 and st["endgame"]["active"] and st["endgame"]["weight"] == 0.5)
 check("막바지 첫날 리밸런싱 (역추세 비중 바뀜)", st["rebalance"] and any("비중 25% → 20%" in r for r in st["reasons"]))
 check("막바지: 적응형 몫 44%", abs(st["kospi_sleeve"] - 0.44) < 1e-9)
 check("막바지: 승인 전이면 '승인 대기'로 기록", st["endgame"]["approval"] == "pending")

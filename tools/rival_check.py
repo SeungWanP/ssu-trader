@@ -1,0 +1,94 @@
+"""교수님보다 앞서면 막바지 선물을 정리한다 (11/26 주인 결정 근거 사전 등록 16-4 · report/backtest_lockin2.md: 앞서는 순간 선물 명목 0% — 교수님 위 확률 43.7% → 54.5%, 21등 아래 34.7% → 27.7%).
+
+  python tools/rival_check.py        공개 순위표를 읽어 앞섰으면 state/lockin.json 을 만들고 0 으로 끝남 (이미 있으면 0).
+                                      아직 뒤면 1 로 끝남. 그 뒤 workflow 가 execute_plan --futures-only 로 선물을 청산한다.
+설정 (주인만): config/strategy.json → sleeves.endgame.lockin = {"rival_id": "testcrew", "buffer_pct": 0}
+  rival_id = 순위표 id (교수님 팀 "나를 이겨보거라 by 김교수" = testcrew, 닉네임 김장군 — 11/26 site_scan 으로 찾음)
+  buffer_pct = 몇 %p 앞서야 정리할지 (사전 등록 16-4 판정: 0).
+한 번 정리하면 다시 들어가지 않는다 (줄인 뒤 다시 늘리지 않음 — 사전 등록 그대로). 되돌리려면 주인이 state/lockin.json 을 지운다.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+KST = dt.timezone(dt.timedelta(hours=9))
+LOCK = "lockin.json"
+
+
+def locked(root: Path = ROOT) -> dict | None:
+    """정리 표시가 있으면 그 내용, 없으면 None."""
+    p = root / "state" / LOCK
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def compare(rows: list, our_nick: str, rival_id: str, buffer_pct: float) -> dict:
+    """순위표 줄에서 우리와 교수님을 찾아 비교. 순위 = 원화 총자산이라 equityKrw 로 본다.
+    buffer_pct 는 시작 100억 대비 %p (수익률 차이와 같은 단위)."""
+    us = next((r for r in rows if r.get("nickname") == our_nick), None)
+    rv = next((r for r in rows if r.get("id") == rival_id), None)
+    if not us or not rv:
+        return {"ok": False, "reason": f"순위표에서 {'우리' if not us else '교수님'}를 못 찾음"}
+    try:
+        diff = float(us["returnPct"]) - float(rv["returnPct"])
+        ahead_eq = float(us["equityKrw"]) > float(rv["equityKrw"])
+    except (KeyError, TypeError, ValueError):
+        return {"ok": False, "reason": "수익률·총자산 값이 이상함"}
+    ahead = ahead_eq and diff >= buffer_pct
+    rank = {r.get("id"): i for i, r in enumerate(sorted(rows, key=lambda r: -float(r.get("equityKrw") or 0)), 1)}
+    return {"ok": True, "ahead": ahead, "diff_pct": round(diff, 3), "buffer_pct": buffer_pct,
+            "our_ret": round(float(us["returnPct"]), 3), "rival_ret": round(float(rv["returnPct"]), 3),
+            "our_rank": rank.get(us.get("id")), "rival_rank": rank.get(rival_id), "rival_nick": rv.get("nickname")}
+
+
+def main() -> int:
+    sys.path.insert(0, str(ROOT / "tools"))
+    import ssu_api as api
+    cfg = json.loads((ROOT / "config" / "strategy.json").read_text(encoding="utf-8"))
+    eg = (cfg.get("sleeves") or {}).get("endgame") or {}
+    lk = eg.get("lockin")
+    if not lk:
+        print("- 교수님 비교 축소 설정(sleeves.endgame.lockin)이 없음 — 할 일 없음")
+        return 1
+    if locked():
+        print("- 이미 교수님을 앞서 선물을 정리하기로 함:", json.dumps(locked(), ensure_ascii=False))
+        return 0
+    now = dt.datetime.now(KST)
+    today = now.date().isoformat()
+    if not (eg.get("start", "") <= today <= eg.get("end", "")):
+        print(f"- 막바지 기간({eg.get('start')}~{eg.get('end')}) 밖 — 할 일 없음")
+        return 1
+    risk = json.loads((ROOT / "risk.json").read_text(encoding="utf-8"))
+    raw = api.get("/api/leaderboard", auth=False)
+    rows = raw if isinstance(raw, list) else (raw.get("rows") or raw.get("leaderboard") or [])
+    c = compare(rows, risk["nickname"], lk.get("rival_id", "testcrew"), float(lk.get("buffer_pct", 0)))
+    if not c["ok"]:
+        print(f"- ⚠️ 교수님 비교 못 함: {c['reason']} — 아무것도 안 함 (모르면 바꾸지 않는다)")
+        return 1
+    print(f"- {now:%m/%d %H:%M} 우리 {c['our_rank']}등 {c['our_ret']:+.2f}% · 교수님({c['rival_nick']}) {c['rival_rank']}등 "
+          f"{c['rival_ret']:+.2f}% · 차이 {c['diff_pct']:+.2f}%p (기준 {c['buffer_pct']:+.1f}%p)")
+    if not c["ahead"]:
+        print("- 아직 교수님 뒤 — 선물 그대로")
+        return 1
+    rec = {**c, "at": now.isoformat(timespec="seconds"), "rule": "사전 등록 16-4: 교수님보다 앞서면 막바지 선물 명목 0%"}
+    (ROOT / "state" / LOCK).write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
+    with (ROOT / "journal" / "strategy_changes.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"ts": rec["at"], "type": "lockin", "by": "rule", "detail": rec}, ensure_ascii=False) + "\n")
+    print("- ✅ 교수님을 앞섬 → 막바지 선물 정리 표시를 남김 (state/lockin.json), 바로 선물 청산 실행")
+    try:
+        import telegram_bot
+        telegram_bot.send(f"🏁 교수님 추월: 우리 {c['our_rank']}등 {c['our_ret']:+.2f}% · 교수님 {c['rival_rank']}등 {c['rival_ret']:+.2f}% "
+                          f"→ 규칙(사전 등록 16-4)대로 막바지 선물을 정리합니다. 되돌리려면 state/lockin.json 삭제.")
+    except Exception as e:  # noqa: BLE001
+        print(f"  (텔레그램 알림 실패: {type(e).__name__})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

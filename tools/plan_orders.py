@@ -206,7 +206,12 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
     else:
         sig = (f"BTC 종가 {e['close']:,.0f} {'>' if want > 0 else '≤'} {e['ma_n']}일선 {e['ma']:,.0f}" if e.get("ok") and want else "")
     if have and have != want:                          # 기간 끝 또는 방향 바뀜 → 먼저 청산
-        why = "막바지 기간 밖 → 선물 청산" if not want else f"{sig} → 방향 바뀜, 기존 포지션 청산"
+        lk = e.get("lockin")
+        if lk and not want:
+            why = (f"교수님 추월(우리 {lk.get('our_ret')}% · 교수님 {lk.get('rival_ret')}%, 차이 {lk.get('diff_pct')}%p) "
+                   "→ 선물 정리 (11/26 주인 결정, 사전 등록 16-4)")
+        else:
+            why = "막바지 기간 밖 → 선물 청산" if not want else f"{sig} → 방향 바뀜, 기존 포지션 청산"
         steps += orders("sell" if have > 0 else "buy", abs(pos_qty), why)
         if not want:
             return steps, skip
