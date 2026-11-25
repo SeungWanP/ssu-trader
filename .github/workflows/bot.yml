@@ -145,6 +145,7 @@ jobs:
             expand) python tools/backtest_expand.py ;;   # 지금 상태에서 비트코인 롱 늘릴까 (사전 등록 15)
             rank) python tools/backtest_rank.py ;;   # 20등 안에 들기, 수익만 (사전 등록 16)
             lockin) python tools/backtest_lockin.py ;;   # 80%×3배 + 교수님 앞서면 축소 (사전 등록 16-2)
+            lockin2) python tools/backtest_lockin2.py ;;   # 교수님 실제 위치 기준 축소 규칙 (사전 등록 16-4)
             btc-ma) python tools/backtest_btc_ma.py ;;   # 비트코인 이평선 기간 비교 (사전 등록 6)
             btc-weight) python tools/backtest_btc_weight.py ;;   # 비트코인 비중 비교 (환전비는 켜질 때만)
             btc-ma2) python tools/backtest_btc_ma2.py ;;   # 비트코인 N일선 비교, 수익 무게별 (환전비는 켜질 때만)
