@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import ssu_api as api  # noqa: E402
+import ssu_api as api  # noqa: E402  # isort: skip
 
 
 def main() -> int:
@@ -19,9 +19,12 @@ def main() -> int:
         print(f"| {r.get('rank', i)} | {r.get('nickname')} | {r.get('returnPct')} | {r.get('maxDrawdownPct')} |")
     if rows:
         print("한 줄 키:", list(rows[0].keys()))
-    want = sys.argv[1] if len(sys.argv) > 1 else "이겨보"
-    hit = [r for r in rows if want in json.dumps(r, ensure_ascii=False)]
-    print(f"'{want}' 찾기:", json.dumps(hit, ensure_ascii=False)[:600] if hit else "순위표에 없음")
+    # 교수님 팀 '나를 이겨보거라 by 김교수' = 첫 화면 TEAMS 의 testcrew (팀원 김장군·test-crew) — 11/26 site_scan 으로 찾음
+    wants = sys.argv[1:] or ["이겨보", "testcrew", "test-crew", "김장군"]
+    for want in wants:
+        hit = [r for r in rows if want in json.dumps(r, ensure_ascii=False)]
+        print(f"'{want}' 찾기:", json.dumps(hit, ensure_ascii=False)[:600] if hit else "순위표에 없음")
+    want = wants[0]
     if isinstance(raw, dict):
         for k, v in raw.items():
             if k not in ("rows", "leaderboard") and want in json.dumps(v, ensure_ascii=False):
