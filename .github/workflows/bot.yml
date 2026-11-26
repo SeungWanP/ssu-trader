@@ -91,6 +91,10 @@ jobs:
         continue-on-error: true
         run: python tools/telegram_bot.py poll
 
+      - name: 순위 알림 (수익률 −5%·교수님·20등, 바뀔 때만 텔레그램 — 11/26 주인 요청)
+        continue-on-error: true
+        run: python tools/rank_alert.py
+
       - name: 실행
         run: |
           case "${{ steps.m.outputs.mode }}" in
@@ -120,6 +124,7 @@ jobs:
             endgame-close-all) python tools/rival_check.py --force "하락 방어 우선 — 교수님 이기고 20등 안 안착 (11/26 주인·팀 결정, 사전 등록 16-8: 전부 정리 87~93%·21등 밑 0%)" && python tools/execute_plan.py --futures-only ;;
             kospi-sell-all) python tools/execute_plan.py --sell-kospi-all ;;   # 11/26 팀 결정: 코스피 전량 종가 매도 (15:20 전)
             kospi-sell-all-sim) python tools/execute_plan.py --sell-kospi-all --simulate ;;
+            rank-alert) echo "순위 알림만 (위 단계)" ;;
             rival-check) if python tools/rival_check.py; then python tools/execute_plan.py --futures-only; fi ;;   # 교수님을 앞서면 선물 정리 (11/26 주인 결정, 사전 등록 16-4)
             endgame-grid) python tools/backtest_endgame_grid.py ;;   # 남은 기간 선택지 전수 백테스트 (주문 없음)
             competition) python tools/backtest_competition.py ;;   # 대회 채점 기준 결합 백테스트 (주문 없음)
