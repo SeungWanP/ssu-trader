@@ -185,16 +185,16 @@ def main() -> int:
     if HOL:                                        # 파급효과: 미국 휴장 다음 한국 거래일의 코스피 하루 변동
         nset = set(ndc)
         k1 = KS.P["KS11"]
-        rr = [(kcal[j], k1[j] / k1[j - 1] - 1) for j in range(1, len(kcal)) if k1[j] == k1[j] and k1[j - 1] == k1[j - 1] and kcal[j] >= "2001-01-01"]
+        rr = [(kcal[j], k1[j] / k1[j - 1] - 1) for j in range(1, len(kcal)) if k1[j] == k1[j] and k1[j - 1] == k1[j - 1] and kcal[j] > ndc[0]]
         def us_closed_before(d):                   # 한국 d 날 아침 전 미국 평일 밤이 휴장이었나
             x = dt.date.fromisoformat(d) - dt.timedelta(days=1)
             return x.weekday() < 5 and x.isoformat() not in nset and x.isoformat() < ndc[-1]
         h = np.array([r for d, r in rr if us_closed_before(d)])
         o = np.array([r for d, r in rr if not us_closed_before(d)])
-        spill = [f"- 파급효과(2001~): 미국 휴장 다음 날 코스피 하루 변동 {h.std()*100:.2f}% ({len(h)}일) · 보통 날 {o.std()*100:.2f}% ({len(o)}일) · 평균 {h.mean()*100:+.2f}% vs {o.mean()*100:+.2f}%", ""]
+        spill = [f"- 파급효과({ndc[0][:4]}~, 미국 휴장 판정 가능한 기간): 미국 휴장 다음 날 코스피 하루 변동 {h.std()*100:.2f}% ({len(h)}일) · 보통 날 {o.std()*100:.2f}% ({len(o)}일) · 평균 {h.mean()*100:+.2f}% vs {o.mean()*100:+.2f}%", ""]
     Lx = ["# 앞선 지금 선물 남길 비율 — 사전 등록 16-5 그대로 (report/preregistration_rank.md)", "",
           f"실행 {dt.date.today()} · 3거래일 · 펀딩비 {FU['src']}",
-          f"역추세 코스피 {REVW:.0%} {'유지' if REVW >= 0.2 else '(전량 매도)'} · 시작: 우리 {E0} · 교수님 {PR0} (나스닥 {PW:.0%}) · 21등 {T21} (100억 기준, 11/26 09:24 순위표) · 지금 선물 명목 약 {NOW_N:.0%}", ""]
+          f"역추세 코스피 {REVW:.0%} {'유지' if REVW >= 0.2 else '(전량 매도)'} · 시작: 우리 {E0} · 교수님 {PR0} (나스닥 {PW:.0%}) · 21등 {T21} (100억 기준, 11/26 {'10:18' if HOL else '09:24'} 순위표) · 지금 선물 명목 약 {NOW_N:.0%}", ""]
     Lx += spill
     summ = {}
     for title, st_ in (("BTC 급락 국면 시작 — 판정 대상", crst), ("참고: 모든 날", allst)):
