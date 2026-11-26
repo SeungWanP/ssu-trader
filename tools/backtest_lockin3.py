@@ -155,10 +155,12 @@ def main() -> int:
 
     REVW = float(os.environ.get("REVW", "0.2"))   # 16-6: 역추세 몫 남길 비중 (0.2 유지 / 0 전량 매도)
     HOL = os.environ.get("HOL") == "1"            # 16-7: 나스닥 휴장 반영 (반나절만, 원달러는 3일)
-    E0, PR0, T21, PW = (0.9502, 0.9464, 0.8856, 0.46) if HOL else (0.9568, 0.9465, 0.8850, 0.46)
+    TEAM = os.environ.get("TEAM") == "1"          # 16-8: 팀 결정 비교 (11:23 순위표)
+    REVD = int(os.environ.get("REVD", "3"))       # 역추세 몫을 들고 있는 거래일 수 (1 = 오늘 종가에 매도)
+    E0, PR0, T21, PW = (0.9552, 0.9456, 0.8855, 0.46) if TEAM else (0.9502, 0.9464, 0.8856, 0.46) if HOL else (0.9568, 0.9465, 0.8850, 0.46)
     CUT = FEE + 0.0003
     NOW_N = 1.56                                   # 지금 선물 명목 / 총자산
-    KS_ = (1.0, 0.5, 0.0) if HOL else (1.0, 0.75, 0.5, 0.25, 0.0)
+    KS_ = (1.0, 45.035 / 175.664, 0.0) if TEAM else (1.0, 0.5, 0.0) if HOL else (1.0, 0.75, 0.5, 0.25, 0.0)
     allst = [s for s in range(NS) if ci(EV[s]) >= 130]
     crst = [s for s in allst if crash_at(ci(EV[s]))]
     def run(starts):
@@ -167,7 +169,7 @@ def main() -> int:
             i0, i1 = ci(EV[s]), ci(EV[s + WIN])
             f3 = fut(i0, i1, 3)
             fe = f3[i1 - i0]                        # 그대로 들고 간 선물 몫(시작 1)
-            rv = RV[s + WIN] / RV[s]
+            rv = RV[s + min(REVD, WIN)] / RV[s]
             if HOL:
                 nd1 = ndx(EV[s + 1]) / ndx(EV[s]) - 1
                 prof = PR0 * (1 + PW * ((1 + 0.5 * nd1) * (fx(EV[s + WIN]) / fx(EV[s])) - 1))
@@ -177,7 +179,7 @@ def main() -> int:
                 fut_pnl = 0.5 * k * (fe - 1)        # 선물 몫 0.5 ×3배 = 명목 150% ≈ 지금 156%
                 cost = CUT * NOW_N * (1 - k)
                 rw = REVW
-                X = 1 + rw * (rv - 1) + fut_pnl - cost - (0.2 - rw) * bm.FEE["kospi"]
+                X = 1 + rw * (rv - 1) + fut_pnl - cost - (0.2 - rw) * bm.FEE["kospi"] - (rw * bm.FEE["kospi"] if REVD < 3 else 0)
                 R[k].append((E0 * X, prof, fe == 0))
         return R
     pc = lambda v: f"{v*100:+.2f}%"  # noqa: E731
@@ -194,7 +196,7 @@ def main() -> int:
         spill = [f"- 파급효과({ndc[0][:4]}~, 미국 휴장 판정 가능한 기간): 미국 휴장 다음 날 코스피 하루 변동 {h.std()*100:.2f}% ({len(h)}일) · 보통 날 {o.std()*100:.2f}% ({len(o)}일) · 평균 {h.mean()*100:+.2f}% vs {o.mean()*100:+.2f}%", ""]
     Lx = ["# 앞선 지금 선물 남길 비율 — 사전 등록 16-5 그대로 (report/preregistration_rank.md)", "",
           f"실행 {dt.date.today()} · 3거래일 · 펀딩비 {FU['src']}",
-          f"역추세 코스피 {REVW:.0%} {'유지' if REVW >= 0.2 else '(전량 매도)'} · 시작: 우리 {E0} · 교수님 {PR0} (나스닥 {PW:.0%}) · 21등 {T21} (100억 기준, 11/26 {'10:18' if HOL else '09:24'} 순위표) · 지금 선물 명목 약 {NOW_N:.0%}", ""]
+          f"역추세 코스피 {REVW:.0%} {'유지' if REVW >= 0.2 else '(전량 매도)'}{f' · {REVD}거래일 뒤 매도' if REVD < 3 else ''} · 시작: 우리 {E0} · 교수님 {PR0} (나스닥 {PW:.0%}) · 21등 {T21} (100억 기준, 11/26 {'11:23' if TEAM else '10:18' if HOL else '09:24'} 순위표) · 지금 선물 명목 약 {NOW_N:.0%}", ""]
     Lx += spill
     summ = {}
     for title, st_ in (("BTC 급락 국면 시작 — 판정 대상", crst), ("참고: 모든 날", allst)):
@@ -217,7 +219,7 @@ def main() -> int:
            f"- 선택: **선물 {tie[0]:.0%} 남김**", "",
            "## 한계", "- 교수님은 지금 보유(나스닥 46%) 그대로, 21등 고정 가정. 다른 참가자도 움직인다.",
            "- 선물 몫은 16-2 의 A 모델(증거금 50% × 3배, 이미 롱 보유)을 비율 k 로 줄인 것. 실제 명목 156% 와 약간 다르다."]
-    (ROOT / "report" / (("backtest_lockin3_hol" if HOL else "backtest_lockin3") + ("" if REVW >= 0.2 else "_rev0") + ".md")).write_text("\n".join(Lx) + "\n", encoding="utf-8")
+    (ROOT / "report" / (("backtest_lockin3_team" if TEAM else "backtest_lockin3_hol" if HOL else "backtest_lockin3") + ("" if REVW >= 0.2 else "_rev0") + ("" if REVD >= 3 else f"_revd{REVD}") + ".md")).write_text("\n".join(Lx) + "\n", encoding="utf-8")
     print("\n".join(Lx))
     return 0
 
