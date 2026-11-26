@@ -1,7 +1,7 @@
 {
   "asof": "2026-11-26",
   "for_date": "2026-11-27",
-  "generated": "2026-11-26T16:22:02+09:00",
+  "generated": "2026-11-26T17:35:16+09:00",
   "regime": "CRASH",
   "regime_ko": "급락장",
   "regime_raw_today": "CRASH",
@@ -25,10 +25,8 @@
   "kospi_equity_total": 0.0,
   "adaptive_equity_total": 0.0,
   "filter_note": "코스피 < 60일선(3일 확인)",
-  "rebalance": true,
-  "reasons": [
-    "역추세 몫 비중 20% → 0%"
-  ],
+  "rebalance": false,
+  "reasons": [],
   "targets": [
     {
       "code": "000150",
@@ -202,6 +200,7 @@
     "267260",
     "298040",
     "316140",
+    "329180",
     "373220",
     "377300",
     "402340"
@@ -209,7 +208,7 @@
   "shock_days_left": 2,
   "trailing_10d": {
     "공격형": -0.0191,
-    "균형형": -0.0175,
+    "균형형": -0.0168,
     "안정형": 0.0
   },
   "kospi": {
@@ -227,7 +226,7 @@
       "days_ahead": 0
     }
   ],
-  "backtest_paper_equity": 17.0217,
+  "backtest_paper_equity": 16.5011,
   "rev": {
     "weight": 0.0,
     "weight_cfg": 0,
