@@ -221,7 +221,7 @@ def main():
         except Exception:  # noqa: BLE001
             closes_eg = {}
         import rival_check                      # 11/26: 교수님을 앞서면 선물만 정리 (다른 몫 비율은 그대로)
-        lk = rival_check.locked(ROOT) if eg.get("lockin") else None
+        lk = rival_check.locked(ROOT)   # 교수님 추월(설정 lockin) 또는 주인 지시(--force) 로 만든 표시
         st["endgame"] = endgame_state(eg, eg_active and not lk, eg_appr, prev.get("endgame") or {}, closes_eg)
         if lk:
             st["endgame"]["lockin"] = lk

@@ -404,11 +404,12 @@ def futures_only_state(today: str) -> dict | None:
         say(f"- ⚠️ 비트코인 일봉 갱신 실패 ({type(e).__name__}) — 저장된 일봉으로 판단")
         closes = btc_sleeve.load()
     import rival_check                      # 11/26 주인 결정: 교수님을 앞서면 선물 정리, 다시 안 들어감 (사전 등록 16-4)
-    lk = rival_check.locked(ROOT) if eg.get("lockin") else None
+    lk = rival_check.locked(ROOT)   # 교수님 추월(설정 lockin) 또는 주인 지시(--force) 로 만든 표시
     e = autopilot.endgame_state(eg, active and not lk, appr, prev, closes)
     if lk:
         e["lockin"] = lk
-        say(f"- 교수님 추월({lk.get('at')}, 차이 {lk.get('diff_pct')}%p) → 막바지 선물 정리 상태")
+        why_lk = lk.get("reason") or f"교수님 추월, 차이 {lk.get('diff_pct')}%p"
+        say(f"- 막바지 선물 정리 상태({lk.get('at')}: {why_lk})")
     if prev.get("side") != e.get("side"):
         say(f"- 막바지 선물 방향: {prev.get('side')} → {e.get('side')} ({e.get('asof')} 종가 {e.get('close')}, 급락 국면 {e.get('crash')})")
     st["endgame"] = e

@@ -263,5 +263,15 @@ check("reduce_to: 이미 그 수량이면 주문 없음", not _s)
 _s, _sk = plan_endgame(_e2, 45.035, 0.0, 0.0, 9.55e9, 61000, _k2, _r, True)
 check("줄인 뒤 평소 실행은 45.035 유지 (다시 키우지 않음)", not _s and any("45.035" in x for x in _sk))
 
+# 15. 11/26 주인 지시: rival_check --force 표시 → 설정 없이도 선물 정리·재진입 없음
+_lkf = {"forced": True, "reason": "하락 방어 우선 (팀 결정)", "at": "2026-11-26T14:10:00+09:00"}
+_s, _ = plan_endgame({**_e2, "active": False, "side": None, "weight": 0, "lockin": _lkf}, 45.035, 0.0, 0.0, 9.56e9, 61000, _k2, _r, False)
+check("강제 정리: 롱 45.035 전부 매도", _s and all(x["side"] == "sell" for x in _s) and abs(sum(x["qty"] for x in _s) - 45.035) < 2e-3)
+check("강제 정리: 이유에 주인 지시·하락 방어", all("주인 지시" in x["note"] and "하락 방어" in x["note"] for x in _s))
+with tempfile.TemporaryDirectory() as _d:
+    (Path(_d) / "state").mkdir()
+    (Path(_d) / "state" / "lockin.json").write_text(json.dumps(_lkf, ensure_ascii=False), encoding="utf-8")
+    check("강제 정리 표시는 설정과 상관없이 읽힘", rival_check.locked(Path(_d))["forced"])
+
 print(f"{ok} 통과 · {bad} 실패")
 sys.exit(1 if bad else 0)

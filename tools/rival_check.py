@@ -47,7 +47,20 @@ def compare(rows: list, our_nick: str, rival_id: str, buffer_pct: float) -> dict
             "our_rank": rank.get(us.get("id")), "rival_rank": rank.get(rival_id), "rival_nick": rv.get("nickname")}
 
 
+def force(reason: str) -> int:
+    """주인 지시로 막바지 선물을 정리하고 다시 들어가지 않게 표시 (11/26 '하락 방어'). 설정과 상관없이 적용된다."""
+    now = dt.datetime.now(KST)
+    rec = {"ok": True, "ahead": None, "forced": True, "reason": reason, "at": now.isoformat(timespec="seconds")}
+    (ROOT / "state" / LOCK).write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
+    with (ROOT / "journal" / "strategy_changes.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"ts": rec["at"], "type": "lockin", "by": "owner", "detail": rec}, ensure_ascii=False) + "\n")
+    print(f"- 주인 지시: {reason} → 막바지 선물 정리 표시(state/lockin.json), 다시 들어가지 않음")
+    return 0
+
+
 def main() -> int:
+    if len(sys.argv) > 2 and sys.argv[1] == "--force":
+        return force(sys.argv[2])
     sys.path.insert(0, str(ROOT / "tools"))
     import ssu_api as api
     cfg = json.loads((ROOT / "config" / "strategy.json").read_text(encoding="utf-8"))
