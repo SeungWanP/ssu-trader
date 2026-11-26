@@ -153,6 +153,7 @@ jobs:
             lockin3) python tools/backtest_lockin3.py ;;   # 앞선 지금 선물 남길 비율 (사전 등록 16-5)
             lockin3-rev0) python tools/backtest_lockin3.py && REVW=0 python tools/backtest_lockin3.py ;;   # 16-6: 역추세 유지·전량 매도 나란히
             lockin3-hol) HOL=1 python tools/backtest_lockin3.py && HOL=1 REVW=0 python tools/backtest_lockin3.py ;;   # 16-7: 나스닥 휴장 반영
+            thanksgiving) python tools/thanksgiving_kospi.py ;;   # 추수감사절 휴장 때 코스피 (읽기만)
             lockin3-team) for v in "REVD=3" "REVD=1" "REVW=0"; do env HOL=1 TEAM=1 $v python tools/backtest_lockin3.py; done ;;   # 16-8: 팀 결정 비교
             btc-ma) python tools/backtest_btc_ma.py ;;   # 비트코인 이평선 기간 비교 (사전 등록 6)
             btc-weight) python tools/backtest_btc_weight.py ;;   # 비트코인 비중 비교 (환전비는 켜질 때만)
