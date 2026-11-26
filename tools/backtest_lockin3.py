@@ -155,12 +155,13 @@ def main() -> int:
 
     REVW = float(os.environ.get("REVW", "0.2"))   # 16-6: 역추세 몫 남길 비중 (0.2 유지 / 0 전량 매도)
     HOL = os.environ.get("HOL") == "1"            # 16-7: 나스닥 휴장 반영 (반나절만, 원달러는 3일)
-    TEAM = os.environ.get("TEAM") == "1"          # 16-8: 팀 결정 비교 (11:23 순위표)
+    NOW9 = os.environ.get("NOW9") == "1"          # 16-9: 14:30 순위표, 코스피 하락장 시작일도 따로
+    TEAM = os.environ.get("TEAM") == "1" or NOW9          # 16-8: 팀 결정 비교 (11:23 순위표)
     REVD = int(os.environ.get("REVD", "3"))       # 역추세 몫을 들고 있는 거래일 수 (1 = 오늘 종가에 매도)
-    E0, PR0, T21, PW = (0.9552, 0.9456, 0.8855, 0.46) if TEAM else (0.9502, 0.9464, 0.8856, 0.46) if HOL else (0.9568, 0.9465, 0.8850, 0.46)
+    E0, PR0, T21, PW = (0.9555, 0.9463, 0.8877, 0.46) if NOW9 else (0.9552, 0.9456, 0.8855, 0.46) if TEAM else (0.9502, 0.9464, 0.8856, 0.46) if HOL else (0.9568, 0.9465, 0.8850, 0.46)
     CUT = FEE + 0.0003
     NOW_N = 1.56                                   # 지금 선물 명목 / 총자산
-    KS_ = (1.0, 45.035 / 175.664, 0.0) if TEAM else (1.0, 0.5, 0.0) if HOL else (1.0, 0.75, 0.5, 0.25, 0.0)
+    KS_ = (45.035 / 175.664, 0.0) if NOW9 else (1.0, 45.035 / 175.664, 0.0) if TEAM else (1.0, 0.5, 0.0) if HOL else (1.0, 0.75, 0.5, 0.25, 0.0)
     allst = [s for s in range(NS) if ci(EV[s]) >= 130]
     crst = [s for s in allst if crash_at(ci(EV[s]))]
     def run(starts):
@@ -196,10 +197,20 @@ def main() -> int:
         spill = [f"- 파급효과({ndc[0][:4]}~, 미국 휴장 판정 가능한 기간): 미국 휴장 다음 날 코스피 하루 변동 {h.std()*100:.2f}% ({len(h)}일) · 보통 날 {o.std()*100:.2f}% ({len(o)}일) · 평균 {h.mean()*100:+.2f}% vs {o.mean()*100:+.2f}%", ""]
     Lx = ["# 앞선 지금 선물 남길 비율 — 사전 등록 16-5 그대로 (report/preregistration_rank.md)", "",
           f"실행 {dt.date.today()} · 3거래일 · 펀딩비 {FU['src']}",
-          f"역추세 코스피 {REVW:.0%} {'유지' if REVW >= 0.2 else '(전량 매도)'}{f' · {REVD}거래일 뒤 매도' if REVD < 3 else ''} · 시작: 우리 {E0} · 교수님 {PR0} (나스닥 {PW:.0%}) · 21등 {T21} (100억 기준, 11/26 {'11:23' if TEAM else '10:18' if HOL else '09:24'} 순위표) · 지금 선물 명목 약 {NOW_N:.0%}", ""]
+          f"역추세 코스피 {REVW:.0%} {'유지' if REVW >= 0.2 else '(전량 매도)'}{f' · {REVD}거래일 뒤 매도' if REVD < 3 else ''} · 시작: 우리 {E0} · 교수님 {PR0} (나스닥 {PW:.0%}) · 21등 {T21} (100억 기준, 11/26 {'14:30' if NOW9 else '11:23' if TEAM else '10:18' if HOL else '09:24'} 순위표) · 지금 선물 명목 약 {NOW_N:.0%}", ""]
     Lx += spill
     summ = {}
-    for title, st_ in (("BTC 급락 국면 시작 — 판정 대상", crst), ("참고: 모든 날", allst)):
+    k1 = KS.P["KS11"]
+    def kdown(s):                                  # 시작일 코스피가 60일선 아래
+        j = kcal.index(EV[s]) if EV[s] in kcal else None
+        if j is None or j < 60:
+            return False
+        w = [x for x in k1[j - 59:j + 1] if x == x]
+        return len(w) > 50 and k1[j] < np.mean(w)
+    kst = [s for s in crst if kdown(s)]
+    groups = (("BTC 급락 국면 시작 — 판정 대상", crst), ("BTC 급락 + 코스피 60일선 아래 시작 (16-9)", kst), ("참고: 모든 날", allst)) if NOW9 \
+        else (("BTC 급락 국면 시작 — 판정 대상", crst), ("참고: 모든 날", allst))
+    for title, st_ in groups:
         R = run(st_)
         Lx += [f"## {title} ({len(st_)}구간)", "", "| 선물 남김 | 명목 | 끝에 교수님 위 | 21등 아래로 | 평균(시작 대비) | 중앙값 | 최악 | 강제청산 |", "|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for k in KS_:
@@ -219,7 +230,7 @@ def main() -> int:
            f"- 선택: **선물 {tie[0]:.0%} 남김**", "",
            "## 한계", "- 교수님은 지금 보유(나스닥 46%) 그대로, 21등 고정 가정. 다른 참가자도 움직인다.",
            "- 선물 몫은 16-2 의 A 모델(증거금 50% × 3배, 이미 롱 보유)을 비율 k 로 줄인 것. 실제 명목 156% 와 약간 다르다."]
-    (ROOT / "report" / (("backtest_lockin3_team" if TEAM else "backtest_lockin3_hol" if HOL else "backtest_lockin3") + ("" if REVW >= 0.2 else "_rev0") + ("" if REVD >= 3 else f"_revd{REVD}") + ".md")).write_text("\n".join(Lx) + "\n", encoding="utf-8")
+    (ROOT / "report" / (("backtest_lockin3_now" if NOW9 else "backtest_lockin3_team" if TEAM else "backtest_lockin3_hol" if HOL else "backtest_lockin3") + ("" if REVW >= 0.2 else "_rev0") + ("" if REVD >= 3 else f"_revd{REVD}") + ".md")).write_text("\n".join(Lx) + "\n", encoding="utf-8")
     print("\n".join(Lx))
     return 0
 

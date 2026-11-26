@@ -157,6 +157,7 @@ jobs:
             hedge-check) python tools/hedge_check.py ;;   # 교수님 나스닥을 비트코인으로 상쇄 (읽기만)
             rev-check) python tools/rev_check.py ;;   # 역추세 몫 실제 성과·변동성 (읽기만)
             thanksgiving) python tools/thanksgiving_kospi.py ;;   # 추수감사절 휴장 때 코스피 (읽기만)
+            lockin3-now) for v in "REVD=3" "REVD=1"; do env HOL=1 NOW9=1 $v python tools/backtest_lockin3.py; done ;;   # 16-9: 지금 배분
             lockin3-team) for v in "REVD=3" "REVD=1" "REVW=0"; do env HOL=1 TEAM=1 $v python tools/backtest_lockin3.py; done ;;   # 16-8: 팀 결정 비교
             btc-ma) python tools/backtest_btc_ma.py ;;   # 비트코인 이평선 기간 비교 (사전 등록 6)
             btc-weight) python tools/backtest_btc_weight.py ;;   # 비트코인 비중 비교 (환전비는 켜질 때만)
