@@ -44,7 +44,7 @@
   },
   {
    "name": "place_order",
-   "description": "현물 주문을 넣는다. 종목코드로 시장이 자동 판별된다 — 6자리 숫자는 코스피(005930), USDT로 끝나면 코인(BTCUSDT), 나머지 알파벳은 나스닥(NVDA). 해당 시장의 통화 지갑에 잔고가 있어야 하고, 장이 열려 있어야 한다. 코스피는 공매도 불가. 거부되면 이유가 한국어로 돌아오니 그대로 읽고 고쳐서 다시 보내라.",
+   "description": "현물 주문을 넣는다. 종목코드로 시장이 자동 판별된다 — 6자리 숫자는 코스피(005930), USDT로 끝나면 코인(BTCUSDT), 나머지 알파벳은 나스닥(NVDA). 해당 시장의 통화 지갑에 잔고가 있어야 하고, 장이 열려 있어야 한다. 코스피는 공매도 불가. 체결가 = 시세 ± (고정 슬리피지 + 금액충격: 1억 원마다 +3bp, 최대 3%) — 큰 주문은 dryRun=true로 먼저 견적을 보라. 거부되면 이유가 한국어로 돌아오니 그대로 읽고 고쳐서 다시 보내라.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -66,6 +66,10 @@
      "note": {
       "type": "string",
       "description": "이 주문의 근거 메모 (선택, 200자)"
+     },
+     "dryRun": {
+      "type": "boolean",
+      "description": "견적만 (기본 false) — 체결하지 않고 예상 체결가·슬리피지(bp)·수수료를 돌려준다"
      }
     },
     "required": [
@@ -127,7 +131,7 @@
   },
   {
    "name": "futures_order",
-   "description": "무기한 선물을 주문한다. USD-M(BTCUSDT.P 등)은 USDT 증거금·선형이고, COIN-M(BTCUSD_PERP 등)은 코인 증거금·역방향이며 수량은 계약 수다(1계약 = $100). marginMode는 isolated(격리: 넣은 증거금만 잃음)와 cross(교차: 같은 증거금 자산을 쓰는 포지션이 한꺼번에 청산됨) 중 하나. 포지션이 열려 있는 동안엔 모드를 못 바꾼다. 레버리지 상한은 포지션 크기 구간마다 다르다 — get_rules로 확인해라. 반대 방향으로 주문하면 포지션이 줄어들고, 넘어서면 반대 포지션이 된다.",
+   "description": "무기한 선물을 주문한다. USD-M(BTCUSDT.P 등)은 USDT 증거금·선형이고, COIN-M(BTCUSD_PERP 등)은 코인 증거금·역방향이며 수량은 계약 수다(1계약 = $100). marginMode는 isolated(격리: 넣은 증거금만 잃음)와 cross(교차: 같은 증거금 자산을 쓰는 포지션이 한꺼번에 청산됨) 중 하나. 포지션이 열려 있는 동안엔 모드를 못 바꾼다. 레버리지 상한은 포지션 크기 구간마다 다르다 — get_rules로 확인해라. 반대 방향으로 주문하면 포지션이 줄어들고, 넘어서면 반대 포지션이 된다. 체결가 = 마크가격 ± (고정 2bp + 금액충격: 1억 원마다 +3bp, 최대 3%) — 큰 주문은 dryRun=true로 먼저 견적을 보라.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -158,6 +162,10 @@
        "cross"
       ],
       "description": "기본 isolated"
+     },
+     "dryRun": {
+      "type": "boolean",
+      "description": "견적만 (기본 false) — 체결하지 않고 예상 체결가·슬리피지(bp)·수수료·필요 증거금을 돌려준다"
      }
     },
     "required": [
