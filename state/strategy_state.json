@@ -274,16 +274,16 @@
     "margin_mode": "isolated",
     "ma_n": 100,
     "side": "long",
-    "close": 59747.765625,
-    "ma": 77562.45,
-    "asof": "2026-11-24",
+    "close": 60383.51,
+    "ma": 77521.22,
+    "asof": "2026-11-25",
     "flipped": false,
     "ok": true,
     "approval": "approved",
     "rule": "급락→롱, 아니면 100일선 롱숏",
     "crash": true,
-    "crash_dist_ma": -0.2101,
-    "crash_ret_lb": -0.2534
+    "crash_dist_ma": -0.1963,
+    "crash_ret_lb": -0.2453
   },
   "dividend": {
     "ok": true,
