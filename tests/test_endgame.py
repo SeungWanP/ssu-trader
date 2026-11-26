@@ -252,5 +252,16 @@ check("청산 주문 이유에 교수님 추월·사전 등록 16-4", all("교�
 _s, _ = plan_endgame({**_e2, "active": False, "side": None, "weight": 0, "lockin": _lk}, 0.0, 0.0, 0.0, 9.34e9, 61000, _k2, _r, True)
 check("정리 뒤에는 다시 안 들어감", not _s)
 
+# 14. 11/26 팀 결정: 3배로 늘린 몫만 청산하고 2배 몫(45.035 BTC) 유지 (--reduce-to)
+_s, _ = plan_endgame(_e2, 175.664, 0.0, 0.0, 9.55e9, 61000, _k2, _r, True, None, 45.035)
+check("reduce_to: 175.664 → 45.035, 매도 130.629 BTC", _s and all(x["side"] == "sell" for x in _s)
+      and abs(sum(x["qty"] for x in _s) - 130.629) < 2e-3)
+check("reduce_to: 한 건 명목 ≤ 1억", all(x["est_krw"] <= 1e8 for x in _s))
+check("reduce_to: 이유에 팀 결정·16-8", all("팀 결정" in x["note"] and "16-8" in x["note"] for x in _s))
+_s, _sk = plan_endgame(_e2, 45.035, 0.0, 0.0, 9.55e9, 61000, _k2, _r, True, None, 45.035)
+check("reduce_to: 이미 그 수량이면 주문 없음", not _s)
+_s, _sk = plan_endgame(_e2, 45.035, 0.0, 0.0, 9.55e9, 61000, _k2, _r, True)
+check("줄인 뒤 평소 실행은 45.035 유지 (다시 키우지 않음)", not _s and any("45.035" in x for x in _sk))
+
 print(f"{ok} 통과 · {bad} 실패")
 sys.exit(1 if bad else 0)

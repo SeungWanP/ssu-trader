@@ -175,7 +175,8 @@ def fut_state(obj, sym: str) -> tuple[float, float]:
 
 
 def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equity: float, mark: float | None,
-                 krw_per_usdt: float | None, risk: dict, entered_open: bool, resize: float | None = None) -> tuple[list, list]:
+                 krw_per_usdt: float | None, risk: dict, entered_open: bool, resize: float | None = None,
+                 reduce_to: float | None = None) -> tuple[list, list]:
     """막바지 선물. 단계: convert(KRW→USDT) → fut_transfer(현물→선물 증거금) → fut_order. 돌려주는 것 (단계, 건너뛴 이유).
     resize: 같은 방향 포지션을 설정(weight × leverage) 크기로 키우는 비율(0~1). 평소(None)에는 진입 수량을 그대로 둔다 —
     가격이 빠질 때 자동으로 채우면 물타기가 되기 때문(11/21). 11/24 주인 결정으로 크기를 키울 때만 명시적으로 켠다."""
@@ -216,6 +217,12 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
         if not want:
             return steps, skip
     elif have == want:
+        if want and reduce_to is not None and abs(pos_qty) > reduce_to + 5e-4:   # 11/26 팀 결정: 3배로 늘린 몫만 청산
+            cut = floor_step(abs(pos_qty) - reduce_to, 1e-3)
+            steps += orders("sell" if want > 0 else "buy", cut,
+                            f"팀 결정(11/26 11:22): 선물 {abs(pos_qty):g} → {reduce_to:g} BTC — 3배로 늘린 몫 청산, 2배 몫 유지 "
+                            "(교수님 앞섬, 목표 '교수님 이기고 20등 안 안착', 사전 등록 16-8)")
+            return steps, skip
         if want and resize:
             tgt = e["weight"] * L * equity / krw_per_usdt                    # 목표 명목 (USDT)
             cur = abs(pos_qty) * mark
@@ -385,7 +392,8 @@ def endgame_gate(e: dict, fut_pos: float, approval: str) -> tuple[dict | None, s
                   if approval == "pending" else "막바지 선물: 주인이 거절함 — 들어가지 않음")
 
 
-def build(st: dict, portfolio: Path, equity: float, futures: dict | None = None, resize: float | None = None) -> dict:
+def build(st: dict, portfolio: Path, equity: float, futures: dict | None = None, resize: float | None = None,
+          reduce_to: float | None = None, sell_all: bool = False) -> dict:
     """주문 계획을 만들어 state/order_plan.json 에 쓰고 돌려준다 (execute_plan.py 도 이걸 부른다)."""
     risk = json.loads((ROOT / "risk.json").read_text(encoding="utf-8"))
     sl = (json.loads((ROOT / "config" / "strategy.json").read_text(encoding="utf-8")).get("execution") or {}).get("slice_krw")
@@ -398,7 +406,13 @@ def build(st: dict, portfolio: Path, equity: float, futures: dict | None = None,
     cap_krw = min(risk["max_order_krw"], equity * risk["max_order_pct_of_equity"] / 100) if equity else risk["max_order_krw"]
     dsp = ROOT / "state" / "dividend_sold.json"
     div_sold = json.loads(dsp.read_text(encoding="utf-8")) if dsp.exists() else {}
+    if sell_all:                              # 11/26 팀 결정: 코스피 전량 종가 매도 — 목표를 비운 리밸런싱과 같다
+        st = {**st, "targets": [], "rebalance": True, "exit20_sells": [], "btc": None, "endgame": None}
     res = plan(st, holdings(portfolio), equity, px, cap_krw, div_sold)    # 1회 한도: 금액·총자산 % 중 작은 쪽
+    if sell_all:
+        res["orders"] = [o for o in res["orders"] if o["side"] == "sell"]
+        for o in res["orders"]:
+            o["note"] = "팀 결정(11/26 11:22): 코스피 전량 종가 매도 — 교수님 앞섬, 목표 '교수님 이기고 20등 안 안착' (사전 등록 16-8)"
     if st.get("btc"):
         b = st["btc"]
         try:
@@ -429,7 +443,7 @@ def build(st: dict, portfolio: Path, equity: float, futures: dict | None = None,
         spot_left = wallets(portfolio).get("USDT", 0.0) - sum(x.get("est_krw", 0) for x in res.get("btc_steps", [])
                                                            if x["type"] == "spot" and x["side"] == "buy") / (kpu or 1)
         eg_state = json.loads((ROOT / "state" / "endgame.json").read_text(encoding="utf-8")) if (ROOT / "state" / "endgame.json").exists() else {}
-        steps, skip = plan_endgame(e, fut_pos, fut_usdt, max(0.0, spot_left), equity, mark, kpu, risk, bool(eg_state.get("open")), resize)
+        steps, skip = plan_endgame(e, fut_pos, fut_usdt, max(0.0, spot_left), equity, mark, kpu, risk, bool(eg_state.get("open")), resize, reduce_to)
         res["fut_steps"] = steps
         res["skipped"] += skip
     out = ROOT / "state" / "order_plan.json"

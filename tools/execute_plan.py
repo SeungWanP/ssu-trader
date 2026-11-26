@@ -165,6 +165,10 @@ def main():
                     help="막바지 선물만 (매일 09:10, 주말 포함): 방금 확정된 비트코인 일봉으로 방향을 다시 정하고 선물 단계만 실행")
     ap.add_argument("--resize", type=float, default=None,
                     help="막바지 선물을 설정 크기(weight×leverage)로 키우는 비율 0~1 (11/24 주인 결정, --futures-only 와 함께). 평소에는 수량 유지")
+    ap.add_argument("--reduce-to", type=float, default=None,
+                    help="막바지 선물을 이 수량(BTC)까지 줄임 (11/26 팀 결정, --futures-only 와 함께). 그 뒤 평소 실행은 수량 유지")
+    ap.add_argument("--sell-kospi-all", action="store_true",
+                    help="코스피 보유 전량 매도 (11/26 팀 결정 '코스피는 종가에 매도'). 다른 코스피 주문은 내지 않음")
     a = ap.parse_args()
     if a.simulate:
         os.environ["SSU_SIMULATE"] = "1"
@@ -213,8 +217,12 @@ def main():
         (STATE / "rules.json").write_text(json.dumps(fetch("/api/rules"), ensure_ascii=False, indent=1), encoding="utf-8")
     except Exception:  # noqa: BLE001
         pass
-    res = po.build(st, STATE / "portfolio.json", equity, futures, resize=a.resize if a.futures_only else None)
+    res = po.build(st, STATE / "portfolio.json", equity, futures, resize=a.resize if a.futures_only else None,
+                   reduce_to=a.reduce_to if a.futures_only else None, sell_all=a.sell_kospi_all)
     k_orders, b_steps = res["orders"], res.get("btc_steps", [])
+    if a.sell_kospi_all:                                      # 11/26 팀 결정: 코스피 전량 종가 매도 — 비트코인·선물 단계는 건너뜀
+        b_steps = []
+        res = {**res, "fut_steps": [], "skipped": ["코스피 전량 매도 실행 — 비트코인·선물 단계 건너뜀"]}
     if a.futures_only:                                        # 코스피·비트코인 현물은 14:40 실행이 한다
         k_orders, b_steps = [], []
         res = {**res, "skipped": [x for x in res["skipped"] if "선물" in x]}
