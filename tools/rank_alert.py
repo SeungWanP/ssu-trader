@@ -83,6 +83,11 @@ def main() -> int:
     except (OSError, ValueError):
         prev = {}
     msg = changes(prev, cur)
+    if "--test" in sys.argv:                       # 시험: 상태와 상관없이 지금 상황을 한 번 보냄 (상태는 안 바꿈)
+        import telegram_bot
+        sent = telegram_bot.send(text(cur, ["🧪 시험 메시지 — 순위 알림이 켜졌습니다 (−5%·교수님·20등이 바뀔 때만 다시 옵니다)"], now))
+        print(f"- 순위 알림 시험 메시지 {'보냄' if sent else '실패'}")
+        return 0
     print(f"- 순위 알림: {cur['rank']}등 {cur['ret']:+.2f}% · 교수님 차이 {cur.get('gap')}%p · 바뀐 것 {len(msg)}개")
     if msg:
         try:
