@@ -153,6 +153,7 @@ def main() -> int:
     ndx = bm.asof(ndc, [ndd[d] for d in ndc])
     NK = lambda d: ndx(d) * fx(d)  # noqa: E731 — 원화로 본 나스닥100
 
+    REVW = float(os.environ.get("REVW", "0.2"))   # 16-6: 역추세 몫 남길 비중 (0.2 유지 / 0 전량 매도)
     E0, PR0, T21, PW = 0.9568, 0.9465, 0.8850, 0.46
     CUT = FEE + 0.0003
     NOW_N = 1.56                                   # 지금 선물 명목 / 총자산
@@ -170,13 +171,14 @@ def main() -> int:
             for k in KS_:
                 fut_pnl = 0.5 * k * (fe - 1)        # 선물 몫 0.5 ×3배 = 명목 150% ≈ 지금 156%
                 cost = CUT * NOW_N * (1 - k)
-                X = 1 + 0.2 * (rv - 1) + fut_pnl - cost
+                rw = REVW
+                X = 1 + rw * (rv - 1) + fut_pnl - cost - (0.2 - rw) * bm.FEE["kospi"]
                 R[k].append((E0 * X, prof, fe == 0))
         return R
     pc = lambda v: f"{v*100:+.2f}%"  # noqa: E731
     Lx = ["# 앞선 지금 선물 남길 비율 — 사전 등록 16-5 그대로 (report/preregistration_rank.md)", "",
           f"실행 {dt.date.today()} · 3거래일 · 펀딩비 {FU['src']}",
-          f"시작: 우리 {E0} · 교수님 {PR0} (나스닥 {PW:.0%}) · 21등 {T21} (100억 기준, 11/26 09:24 순위표) · 지금 선물 명목 약 {NOW_N:.0%}", ""]
+          f"역추세 코스피 {REVW:.0%} {'유지' if REVW >= 0.2 else '(전량 매도)'} · 시작: 우리 {E0} · 교수님 {PR0} (나스닥 {PW:.0%}) · 21등 {T21} (100억 기준, 11/26 09:24 순위표) · 지금 선물 명목 약 {NOW_N:.0%}", ""]
     summ = {}
     for title, st_ in (("BTC 급락 국면 시작 — 판정 대상", crst), ("참고: 모든 날", allst)):
         R = run(st_)
@@ -198,7 +200,7 @@ def main() -> int:
            f"- 선택: **선물 {tie[0]:.0%} 남김**", "",
            "## 한계", "- 교수님은 지금 보유(나스닥 46%) 그대로, 21등 고정 가정. 다른 참가자도 움직인다.",
            "- 선물 몫은 16-2 의 A 모델(증거금 50% × 3배, 이미 롱 보유)을 비율 k 로 줄인 것. 실제 명목 156% 와 약간 다르다."]
-    (ROOT / "report" / "backtest_lockin3.md").write_text("\n".join(Lx) + "\n", encoding="utf-8")
+    (ROOT / "report" / ("backtest_lockin3.md" if REVW >= 0.2 else "backtest_lockin3_rev0.md")).write_text("\n".join(Lx) + "\n", encoding="utf-8")
     print("\n".join(Lx))
     return 0
 
