@@ -209,7 +209,8 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
     if have and have != want:                          # 기간 끝 또는 방향 바뀜 → 먼저 청산
         lk = e.get("lockin")
         if lk and not want and lk.get("reason"):
-            why = f"주인 지시({lk['at'][5:16].replace('T', ' ')}): {lk['reason']} → 막바지 선물 전량 정리"
+            who = "규칙" if "안전장치" in lk["reason"] else "주인 지시"
+            why = f"{who}({lk['at'][5:16].replace('T', ' ')}): {lk['reason']} → 막바지 선물 전량 정리"
         elif lk and not want:
             why = (f"교수님 추월(우리 {lk.get('our_ret')}% · 교수님 {lk.get('rival_ret')}%, 차이 {lk.get('diff_pct')}%p) "
                    "→ 선물 정리 (11/26 주인 결정, 사전 등록 16-4)")

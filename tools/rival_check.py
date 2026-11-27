@@ -86,6 +86,20 @@ def main() -> int:
         return 1
     print(f"- {now:%m/%d %H:%M} 우리 {c['our_rank']}등 {c['our_ret']:+.2f}% · 교수님({c['rival_nick']}) {c['rival_rank']}등 "
           f"{c['rival_ret']:+.2f}% · 차이 {c['diff_pct']:+.2f}%p (기준 {c['buffer_pct']:+.1f}%p)")
+    floor = lk.get("floor_pct")                    # 16-12: 20등 안전장치 — 우리 수익률이 이 선에 닿으면 전부 정리
+    if floor is not None and c["our_ret"] <= float(floor):
+        rec = {**c, "at": now.isoformat(timespec="seconds"), "forced": True,
+               "reason": f"20등 안전장치 — 수익률 {c['our_ret']:+.2f}% ≤ {float(floor):+.2f}% (사전 등록 16-12)"}
+        (ROOT / "state" / LOCK).write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
+        with (ROOT / "journal" / "strategy_changes.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"ts": rec["at"], "type": "lockin", "by": "rule", "detail": rec}, ensure_ascii=False) + "\n")
+        print(f"- 🛑 {rec['reason']} → 막바지 선물 전부 정리")
+        try:
+            import telegram_bot
+            telegram_bot.send(f"🛑 20등 안전장치: 수익률 {c['our_ret']:+.2f}% (기준 {float(floor):+.2f}%) → 선물 전부 정리합니다. 21등과의 차이를 지킵니다.")
+        except Exception as e:  # noqa: BLE001
+            print(f"  (텔레그램 알림 실패: {type(e).__name__})")
+        return 0
     if not c["ahead"]:
         print("- 아직 교수님 뒤 — 선물 그대로")
         return 1
