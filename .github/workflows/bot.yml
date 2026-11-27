@@ -160,6 +160,7 @@ jobs:
             lockin3) python tools/backtest_lockin3.py ;;   # 앞선 지금 선물 남길 비율 (사전 등록 16-5)
             lockin3-rev0) python tools/backtest_lockin3.py && REVW=0 python tools/backtest_lockin3.py ;;   # 16-6: 역추세 유지·전량 매도 나란히
             lockin3-hol) HOL=1 python tools/backtest_lockin3.py && HOL=1 REVW=0 python tools/backtest_lockin3.py ;;   # 16-7: 나스닥 휴장 반영
+            behind-size) python tools/behind_size.py ;;   # 16-10: 뒤처졌을 때 비트코인 크기 (읽기만)
             nq-check) python tools/nq_check.py ;;   # 나스닥 선물·비트코인 지금 (읽기만)
             rival-fills) python tools/rival_fills.py ;;   # 교수님 체결 (공개 피드, 읽기만)
             rev-whatif) python tools/rev_whatif.py ;;   # 판 역추세를 들고 있었다면 (읽기만)
