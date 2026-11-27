@@ -8,12 +8,16 @@ import yfinance as yf
 def main() -> int:
     h = yf.download("BTC-USD", period="730d", interval="1h", auto_adjust=False, progress=False)["Close"].squeeze().dropna()
     P = h.values
-    H = 72
-    GAP, CUSH, BUF, NOW, C = 0.0095, 0.0552, 0.003, 0.377, 0.001
-    NS = (0.377, 0.60, 0.80, 1.00, 1.20, 1.50)
+    import os
+    H = int(os.environ.get("H", "72"))
+    GAP = float(os.environ.get("GAP", "0.0095"))
+    CUSH = float(os.environ.get("CUSH", "0.0552"))
+    NOW = float(os.environ.get("NOWN", "0.377"))
+    BUF, C = 0.003, 0.001
+    NS = (NOW, 0.60, 0.80, 1.00, 1.20, 1.50)
     starts = range(0, len(P) - H, 1)
-    print(f"# 사전 등록 16-11 (비트코인 1시간 봉 {h.index[0]:%Y-%m-%d}~{h.index[-1]:%Y-%m-%d}, 72시간 구간 {len(starts)}개)\n")
-    print(f"- 출발: 0.95%p 뒤 · 21등까지 5.52%p · 앞서면 정리 기준 +{BUF*100:.1f}%p\n")
+    print(f"# 사전 등록 16-11·16-12 (비트코인 1시간 봉 {h.index[0]:%Y-%m-%d}~{h.index[-1]:%Y-%m-%d}, 72시간 구간 {len(starts)}개)\n")
+    print(f"- 출발: {GAP*100:.2f}%p 뒤 · 21등까지 {CUSH*100:.2f}%p · 남은 {H}시간 · 지금 명목 {NOW:.0%} · 앞서면 정리 기준 +{BUF*100:.1f}%p\n")
     print("| 비트코인 명목 | 교수님 이김 | 그중 도중 정리 | 21등 밖 | 둘 다 놓침 | 72시간 끝 평균 |")
     print("|---:|---:|---:|---:|---:|---:|")
     res = {}
