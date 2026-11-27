@@ -107,7 +107,8 @@ def text_strategy() -> str:
     if e:
         appr = endgame_approval.KO[endgame_approval.status(ROOT, e.get("start"))]
         if e.get("active"):
-            L.append(f"🎯 막바지 선물 ({e['start']}~{e['end']}, {appr}): 총자산 {e['weight']*100:.0f}% 격리 증거금 · BTC {e['leverage']}배 {'롱' if e['side'] == 'long' else '숏'}")
+            L.append(f"🎯 막바지 선물 ({e['start']}~{e['end']}, {appr}): {'롱' if e['side'] == 'long' else '숏'} · 지금 수량 그대로 유지 "
+                     f"(설정 {e['weight']*100:.0f}%×{e['leverage']}배는 처음 진입·주인 지시 키우기 때만 씀)")
         else:
             L.append(f"🎯 막바지 선물: {e['start']} 시작 예정 ({appr})")
     dv = st.get("dividend")
@@ -121,7 +122,11 @@ def text_strategy() -> str:
         L.append(f"⚠️ 배당락 확인 못 함: {'; '.join(dv.get('errors', [])[:2])} — 배당락 매도 안 함")
     L.append(f"다음 리밸런싱: {'예 — ' + '; '.join(st['reasons']) if st['rebalance'] else '아니오'}")
     if st.get("targets"):
-        L.append("목표 종목: " + ", ".join(t["name"] for t in st["targets"][:15]))
+        buy = [t for t in st["targets"] if (t.get("weight") or 0) > 0]
+        if buy:
+            L.append("목표 종목: " + ", ".join(t["name"] for t in buy[:15]))
+        else:
+            L.append("목표 종목: 없음 — 비중 0% 라 사는 주문 없음 (위 종목은 규칙이 고른 후보 표시일 뿐)")
     return "\n".join(L)
 
 
