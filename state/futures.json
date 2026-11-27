@@ -2,7 +2,7 @@
  "wallets": {
   "BTC": 0,
   "ETH": 0,
-  "USDT": 3008435.7547811703
+  "USDT": 3008296.286436697
  },
  "positions": [
   {
@@ -12,24 +12,43 @@
    "marginMode": "isolated",
    "qty": 45.035,
    "entry": 61079.58198946884,
-   "mark": 61800,
+   "mark": 59045.18300725,
    "leverage": 3,
    "isolatedMargin": 1041276.9600164064,
-   "unrealized": 32444.02510427082,
-   "maintMargin": 16590.5595,
+   "unrealized": -91619.15816422536,
+   "maintMargin": 15784.148808754773,
    "liquidationPrice": 38172.89376348336,
    "liquidationNote": null,
-   "fundingPaid": -5415.155190511636,
+   "fundingPaid": -5554.62353498501,
    "realized": -13099.275446490177,
    "asset": "USDT",
-   "notional": 2783163,
-   "marginBalance": 1073720.9851206772,
-   "fundingRate": 5.541e-05,
-   "nextFunding": 1795766400000
+   "notional": 2659099.8167315037,
+   "marginBalance": 949657.801852181,
+   "fundingRate": 3.912e-05,
+   "nextFunding": 1795795200000
   }
  ],
- "equityKrw": 5447620330.374063,
+ "equityKrw": 5283879643.692797,
  "events": [
+  {
+   "id": 1176,
+   "student_id": "s32",
+   "symbol": "BTCUSDT.P",
+   "kind": "funding",
+   "margin_mode": "isolated",
+   "qty": 45.035,
+   "entry_price": null,
+   "mark": 61617.34686232,
+   "margin_balance": null,
+   "maint_margin": null,
+   "bracket": null,
+   "amount": -139.46834447337466,
+   "asset": "USDT",
+   "note": "펀딩비율 0.0050% · 지급",
+   "ts": 1795766416178,
+   "actor_id": null,
+   "actor_label": null
+  },
   {
    "id": 1164,
    "student_id": "s32",
@@ -578,25 +597,6 @@
    "asset": "USDT",
    "note": "펀딩비율 0.0031% · 지급",
    "ts": 1794988843381,
-   "actor_id": null,
-   "actor_label": null
-  },
-  {
-   "id": 820,
-   "student_id": "s32",
-   "symbol": "BTCUSDT.P",
-   "kind": "funding",
-   "margin_mode": "isolated",
-   "qty": 45.035,
-   "entry_price": null,
-   "mark": 64922,
-   "margin_balance": null,
-   "maint_margin": null,
-   "bracket": null,
-   "amount": -175.83506291779997,
-   "asset": "USDT",
-   "note": "펀딩비율 0.0060% · 지급",
-   "ts": 1794960029445,
    "actor_id": null,
    "actor_label": null
   }
