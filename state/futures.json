@@ -2,7 +2,7 @@
  "wallets": {
   "BTC": 0,
   "ETH": 0,
-  "USDT": 3008040.6116957376
+  "USDT": 3007850.148994555
  },
  "positions": [
   {
@@ -12,24 +12,43 @@
    "marginMode": "isolated",
    "qty": 45.035,
    "entry": 61079.58198946884,
-   "mark": 60160.46534483,
+   "mark": 59126.4,
    "leverage": 3,
    "isolatedMargin": 1041276.9600164064,
-   "unrealized": -41392.418091310064,
-   "maintMargin": 16110.622619228721,
+   "unrealized": -87961.5508957291,
+   "maintMargin": 15807.923255999998,
    "liquidationPrice": 38172.89376348336,
    "liquidationNote": null,
-   "fundingPaid": -5810.298275944635,
+   "fundingPaid": -6000.76097712693,
    "realized": -13099.275446490177,
    "asset": "USDT",
-   "notional": 2709326.556804419,
-   "marginBalance": 999884.5419250963,
-   "fundingRate": 7.746e-05,
-   "nextFunding": 1795852800000
+   "notional": 2662757.4239999996,
+   "marginBalance": 953315.4091206773,
+   "fundingRate": 6.218e-05,
+   "nextFunding": 1795881600000
   }
  ],
- "equityKrw": 5351662552.533078,
+ "equityKrw": 5289702368.010916,
  "events": [
+  {
+   "id": 1210,
+   "student_id": "s32",
+   "symbol": "BTCUSDT.P",
+   "kind": "funding",
+   "margin_mode": "isolated",
+   "qty": 45.035,
+   "entry_price": null,
+   "mark": 59810.70684783,
+   "margin_balance": null,
+   "maint_margin": null,
+   "bracket": null,
+   "amount": -190.462701182295,
+   "asset": "USDT",
+   "note": "펀딩비율 0.0071% · 지급",
+   "ts": 1795852817572,
+   "actor_id": null,
+   "actor_label": null
+  },
   {
    "id": 1200,
    "student_id": "s32",
@@ -578,25 +597,6 @@
    "asset": "USDT",
    "note": "펀딩비율 0.0068% · 지급",
    "ts": 1795075243785,
-   "actor_id": null,
-   "actor_label": null
-  },
-  {
-   "id": 855,
-   "student_id": "s32",
-   "symbol": "BTCUSDT.P",
-   "kind": "funding",
-   "margin_mode": "isolated",
-   "qty": 45.035,
-   "entry_price": null,
-   "mark": 62950.7,
-   "margin_balance": null,
-   "maint_margin": null,
-   "bracket": null,
-   "amount": -266.82876697593997,
-   "asset": "USDT",
-   "note": "펀딩비율 0.0094% · 지급",
-   "ts": 1795046443666,
    "actor_id": null,
    "actor_label": null
   }
