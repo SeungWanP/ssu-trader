@@ -172,6 +172,7 @@ jobs:
             lev-size-22) CUSH=0.0897 python tools/lev_size.py ;;
             lev-size-pre24) PRE24=-0.03 python tools/lev_size.py ;;
             lev-size-both) python tools/lev_size.py && CUSH=0.0897 python tools/lev_size.py ;;   # 16-15 배수 × 비중 (읽기만)
+            fut-now) python tools/fut_now.py ;;   # 지금 선물 포지션 (읽기만)
             plan-chart) sudo apt-get install -y -qq fonts-nanum >/dev/null && pip install -q matplotlib && python tools/plan_chart.py ;;   # 계획 분봉 그래프 (읽기만)
             dir-size-min) python tools/dir_size_min.py ;;   # 16-14 분봉 (읽기만)
             dir-size) python tools/dir_size.py ;;   # 16-13 (읽기만)
