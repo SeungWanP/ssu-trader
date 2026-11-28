@@ -10,7 +10,7 @@
   "max_orders_per_day": 400,
   "max_convert_krw": 500000000,
   "allow_futures": true,
-  "max_futures_leverage": 3,
+  "max_futures_leverage": 25,
   "allow_short": false,
   "fail_closed": true,
   "_grading_start": "성적 구간 시작일 (YYYY-MM-DD). 수업 공지 후 입력. 보고서가 이 날부터의 수익률·MDD 를 따로 계산한다."

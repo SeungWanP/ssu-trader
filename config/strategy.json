@@ -126,10 +126,14 @@
     "endgame": {
       "start": "2026-11-17",
       "end": "2026-11-30",
-      "weight": 0.5,
-      "leverage": 3,
+      "weight": 0.048,
+      "leverage": 25,
       "ma": 100,
-      "crash_long": {"ma": 50, "drop": 0.15, "lookback": 30},
+      "crash_long": {
+        "ma": 50,
+        "drop": 0.15,
+        "lookback": 30
+      },
       "symbol": "BTCUSDT.P",
       "margin_mode": "isolated",
       "transfer_directions": [
@@ -139,7 +143,12 @@
         "spotToFutures",
         "deposit"
       ],
-      "others_scale": 0.8
+      "others_scale": 0.8,
+      "force_side": "short",
+      "lockin": {
+        "rival_id": "testcrew",
+        "buffer_pct": 0.3
+      }
     }
   },
   "execution": {
