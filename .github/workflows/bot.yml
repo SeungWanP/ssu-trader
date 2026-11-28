@@ -166,6 +166,7 @@ jobs:
             expand-lock) python tools/expand_lock.py ;;
             expand-lock-0133) GAP=0.0137 CUSH=0.0617 NOWN=0.382 H=70 python tools/expand_lock.py ;;   # 11/28 01:33 입력으로 같은 규칙   # 16-11 (읽기만)
             behind-size) python tools/behind_size.py ;;   # 16-10: 뒤처졌을 때 비트코인 크기 (읽기만)
+            plan-chart) pip install -q matplotlib koreanize-matplotlib && python tools/plan_chart.py ;;   # 계획 분봉 그래프 (읽기만)
             dir-size-min) python tools/dir_size_min.py ;;   # 16-14 분봉 (읽기만)
             dir-size) python tools/dir_size.py ;;   # 16-13 (읽기만)
             btc-now) python tools/btc_now.py ;;   # 지금 비트코인 흐름 (읽기만)
