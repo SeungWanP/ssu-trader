@@ -16,10 +16,12 @@ def main() -> int:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    try:
-        import koreanize_matplotlib  # noqa: F401
-    except ImportError:
-        pass
+    from matplotlib import font_manager
+    for f in ("/usr/share/fonts/truetype/nanum/NanumGothic.ttf",):
+        if Path(f).exists():
+            font_manager.fontManager.addfont(f)
+            plt.rcParams["font.family"] = font_manager.FontProperties(fname=f).get_name()
+    plt.rcParams["axes.unicode_minus"] = False
     import yfinance as yf
     import ssu_api as api
     nick = json.loads((ROOT / "risk.json").read_text(encoding="utf-8"))["nickname"]
