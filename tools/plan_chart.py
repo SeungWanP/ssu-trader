@@ -33,7 +33,7 @@ def main() -> int:
     r21 = srt[20]
     our, prof, ret21 = float(us["returnPct"]), float(pf["returnPct"]), float(r21["returnPct"])
     gap = prof - our
-    m5 = yf.download("BTC-USD", period="3d", interval="5m", auto_adjust=False, progress=False)
+    m5 = yf.download("BTC-USD", period="2d", interval="5m", auto_adjust=False, progress=False)
     m1 = yf.download("BTC-USD", period="1d", interval="1m", auto_adjust=False, progress=False)
     c5, c1 = m5["Close"].squeeze().dropna(), m1["Close"].squeeze().dropna().tail(360)
     hi3, lo3 = float(m5["High"].squeeze().max()), float(m5["Low"].squeeze().min())
@@ -42,6 +42,9 @@ def main() -> int:
     cost = C * (0.379 + N) * 100                          # 롱 정리 + 숏 진입 비용 (%p)
     need_up = gap + 0.3 + cost + C * N * 100             # 교수님 0.3%p 앞서 정리(정리 비용 포함)까지 벌어야 할 %p
     lock_px = P0 * (1 - need_up / (N * 100))
+    cost2 = C * (0.379 + 1.5) * 100
+    lock2 = P0 * (1 - (gap + 0.3 + cost2 + C * 150) / 150)
+    liq2 = P0 * (1 + 1 / 20 - 0.010)
     L = 25
     liq_px = P0 * (1 + 1 / L - 0.010)                    # 25배 격리, 유지증거금 1% (등급 가정) → 서버가 즉시 강제청산 = 손절
     guard_px = liq_px
@@ -50,12 +53,14 @@ def main() -> int:
     fig, ax = plt.subplots(2, 1, figsize=(11, 8.2), gridspec_kw={"height_ratios": [3, 2]})
     a = ax[0]
     a.plot(k(c5.index), c5.values, lw=1.1, color="#3b6ea8", label="비트코인 5분 봉 종가")
-    for y, col, lab in ((P0, "#222", f"지금·진입 {P0:,.0f}"), (lock_px, "#1a9850", f"교수님 추월 → 전부 정리 {lock_px:,.0f} ({(lock_px/P0-1)*100:+.1f}%)"),
-                        (guard_px, "#d73027", f"강제청산(25배) = 손절 {guard_px:,.0f} ({(guard_px/P0-1)*100:+.1f}%) · 잃는 것 증거금 {N*100/L:.1f}%p → 약 {floor:+.1f}%"),
+    for y, col, lab in ((P0, "#222", f"지금·진입 {P0:,.0f}"), (lock_px, "#1a9850", f"[120%·25배] 교수님 추월 → 전부 정리 {lock_px:,.0f} ({(lock_px/P0-1)*100:+.1f}%)"),
+                        (guard_px, "#d73027", f"[120%·25배] 강제청산 = 손절 {guard_px:,.0f} ({(guard_px/P0-1)*100:+.1f}%) · 잃는 것 증거금 {N*100/L:.1f}%p → 약 {floor:+.1f}%"),
+                        (lock2, "#66bd63", f"[150%·20배] 교수님 추월 정리 {lock2:,.0f} ({(lock2/P0-1)*100:+.1f}%)"),
+                        (liq2, "#f46d43", f"[150%·20배] 강제청산 {liq2:,.0f} ({(liq2/P0-1)*100:+.1f}%) → 약 {our - 7.5 - cost2:+.1f}%"),
                         (lo3, "#999", f"3일 저가 {lo3:,.0f}"), (hi3, "#999", f"3일 고가 {hi3:,.0f}")):
         a.axhline(y, color=col, lw=1.3 if col != "#999" else 0.8, ls="-" if col in ("#222",) else "--")
         a.text(k(c5.index)[0], y, " " + lab, va="bottom", fontsize=9, color=col)
-    a.set_title(f"숏 명목 120% · 25배 계획 — 우리 {our:+.2f}% · 교수님 {prof:+.2f}% (차이 {gap:.2f}%p) · 21등 {ret21:+.2f}%  ({k(c1.index)[-1]:%m/%d %H:%M} KST)", fontsize=11)
+    a.set_title(f"숏 계획 두 안 — 우리 {our:+.2f}% · 교수님 {prof:+.2f}% (차이 {gap:.2f}%p) · 21등 {ret21:+.2f}%  ({k(c1.index)[-1]:%m/%d %H:%M} KST)", fontsize=11)
     a.set_ylabel("USDT")
     a.grid(alpha=0.25)
     b = ax[1]
@@ -72,6 +77,8 @@ def main() -> int:
     fig.savefig(out / "plan_2026-11-28.png", dpi=130)
     print(f"- 지금 {P0:,.0f} · 우리 {our:+.2f}% · 교수님 {prof:+.2f}% · 차이 {gap:.2f}%p · 21등 {ret21:+.2f}%")
     print(f"- 교수님 추월 정리선 {lock_px:,.0f} ({(lock_px/P0-1)*100:+.2f}%) · 25배 강제청산 {liq_px:,.0f} ({(liq_px/P0-1)*100:+.2f}%) → 그때 수익률 약 {floor:+.2f}%")
+    print(f"- [150%·20배] 추월 정리 {lock2:,.0f} ({(lock2/P0-1)*100:+.2f}%) · 강제청산 {liq2:,.0f} ({(liq2/P0-1)*100:+.2f}%)")
+    print(f"- 1분 봉: 15분 {(P0/float(c1.iloc[-16])-1)*100:+.2f}% · 60분 {(P0/float(c1.iloc[-61])-1)*100:+.2f}% · 6시간 고저 {float(c1.max()):,.0f}/{float(c1.min()):,.0f}")
     print(f"- 3일 고저 {hi3:,.0f} / {lo3:,.0f} · 비용 {cost:.2f}%p")
     return 0
 
