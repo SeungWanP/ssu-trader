@@ -103,12 +103,15 @@ def endgame_state(eg: dict, active: bool, approval: str | None, prev_eg: dict, c
         side = "long" if (cl and cr["crash"]) or es["on"] else "short"
     else:
         side = prev_eg.get("side")
+    if eg.get("force_side") in ("long", "short"):          # 11/28 주인 결정(사전 등록 16-13): 방향을 설정으로 고정
+        side = eg["force_side"]
     return {"active": active, "start": eg["start"], "end": eg["end"],
             "weight": eg["weight"] if active else 0.0, "leverage": eg["leverage"],
             "symbol": eg["symbol"], "margin_mode": eg.get("margin_mode", "isolated"), "ma_n": eg["ma"],
             "side": side if active else None, "close": es.get("close"), "ma": es.get("ma"), "asof": es.get("asof"),
             "flipped": bool(es.get("flipped")), "ok": bool(es.get("ok")), "approval": approval,
-            "rule": "급락→롱, 아니면 " + str(eg["ma"]) + "일선 롱숏" if cl else str(eg["ma"]) + "일선 롱숏",
+            "rule": (f"주인 결정 {eg['force_side']} 고정 (사전 등록 16-13)" if eg.get("force_side") in ("long", "short")
+                     else "급락→롱, 아니면 " + str(eg["ma"]) + "일선 롱숏" if cl else str(eg["ma"]) + "일선 롱숏"),
             "crash": (cr or {}).get("crash"), "crash_dist_ma": (cr or {}).get("dist_ma"), "crash_ret_lb": (cr or {}).get("ret_lb")}
 
 def needs_run(now: dt.datetime | None = None) -> bool:

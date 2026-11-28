@@ -273,5 +273,12 @@ with tempfile.TemporaryDirectory() as _d:
     (Path(_d) / "state" / "lockin.json").write_text(json.dumps(_lkf, ensure_ascii=False), encoding="utf-8")
     check("강제 정리 표시는 설정과 상관없이 읽힘", rival_check.locked(Path(_d))["forced"])
 
+# 16. 11/28 force_side (사전 등록 16-13): 설정으로 방향 고정 → 롱 보유면 뒤집기
+_e5 = autopilot.endgame_state({**EG, "force_side": "short", "weight": 0.4}, True, "approved", {"side": "long"}, crs)
+check("force_side short: 급락 국면이어도 숏", _e5["side"] == "short" and "16-13" in _e5["rule"])
+_s, _ = plan_endgame({**_e2, **{k: _e5[k] for k in ("active", "side", "weight", "leverage")}}, 45.035, 0.0, 3.0e6, 9.4e9, 59000, _k2, _r, True)
+_cl = [x for x in _s if x.get("side") == "sell" and "청산" in x.get("note", "")]
+check("force_side short: 롱 45.035 청산 후 숏 진입", abs(sum(x["qty"] for x in _cl) - 45.035) < 2e-3 and any(x.get("side") == "sell" and "청산" not in x.get("note", "") for x in _s))
+
 print(f"{ok} 통과 · {bad} 실패")
 sys.exit(1 if bad else 0)

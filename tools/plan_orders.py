@@ -201,7 +201,10 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
         return out
     want = {"long": 1, "short": -1}.get(e.get("side")) if e.get("active") else 0
     have = 1 if pos_qty > 1e-9 else (-1 if pos_qty < -1e-9 else 0)
-    if e.get("ok") and want and e.get("crash") and want > 0:       # 급락 국면이면 롱 (11/16 규칙) — 100일선 아래여도 롱
+    if want and "16-13" in str(e.get("rule", "")):                 # 11/28 주인 결정: 방향 고정
+        sig = (f"주인 결정(11/28): BTC {'롱' if want > 0 else '숏'} 고정 — 교수님 2.03%p 뒤, 사전 등록 16-13 "
+               f"(급락 국면 50시간: 숏 120%+안전장치 이김 51.1%·21등 밖 2.8%)")
+    elif e.get("ok") and want and e.get("crash") and want > 0:       # 급락 국면이면 롱 (11/16 규칙) — 100일선 아래여도 롱
         sig = (f"BTC 급락 국면(종가 {e['close']:,.0f} · 50일선 {e.get('crash_dist_ma', 0)*100:+.1f}% · 30일 {e.get('crash_ret_lb', 0)*100:+.1f}%, "
                f"{e['ma_n']}일선 {e['ma']:,.0f} 아래여도 롱)")
     else:
