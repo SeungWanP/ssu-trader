@@ -33,12 +33,13 @@ def main() -> int:
     r21 = srt[20]
     our, prof, ret21 = float(us["returnPct"]), float(pf["returnPct"]), float(r21["returnPct"])
     gap = prof - our
-    m5 = yf.download("BTC-USD", period="2d", interval="5m", auto_adjust=False, progress=False)
+    m5 = yf.download("BTC-USD", period="1d", interval="5m", auto_adjust=False, progress=False)
     m1 = yf.download("BTC-USD", period="1d", interval="1m", auto_adjust=False, progress=False)
     c5, c1 = m5["Close"].squeeze().dropna(), m1["Close"].squeeze().dropna().tail(360)
     hi3, lo3 = float(m5["High"].squeeze().max()), float(m5["Low"].squeeze().min())
     P0 = float(c1.iloc[-1])
     N, C = 1.20, 0.001
+    pos = next((x for x in (api.get("/api/futures").get("positions") or []) if x.get("symbol") == "BTCUSDT.P"), None)
     cost = C * (0.379 + N) * 100                          # 롱 정리 + 숏 진입 비용 (%p)
     need_up = gap + 0.3 + cost + C * N * 100             # 교수님 0.3%p 앞서 정리(정리 비용 포함)까지 벌어야 할 %p
     lock_px = P0 * (1 - need_up / (N * 100))
@@ -47,20 +48,24 @@ def main() -> int:
     liq2 = P0 * (1 + 1 / 20 - 0.010)
     L = 25
     liq_px = P0 * (1 + 1 / L - 0.010)                    # 25배 격리, 유지증거금 1% (등급 가정) → 서버가 즉시 강제청산 = 손절
-    guard_px = liq_px
     floor = round(our - N * 100 / L - cost, 2)
+    held = bool(pos and float(pos.get("qty") or 0) < 0)
+    if held:                                             # 실제 숏 보유 중: 서버 청산가, 추월선은 지금 가격 기준(이미 진입 비용 냄)
+        liq_px = float(pos["liquidationPrice"])
+        nq = abs(float(pos["qty"])) * P0 * 1336 / 1e10 * 100        # 지금 명목(총자산 대비 %, 대략)
+        lock_px = P0 * (1 - (gap + 0.3 + C * N * 100) / nq)
+        floor = round(our - (liq_px / P0 - 1) * nq - float(pos["unrealized"] or 0) * 1336 / 1e8 * 0, 2)
+    guard_px = liq_px
     k = lambda ix: ix.tz_convert("Asia/Seoul")  # noqa: E731
     fig, ax = plt.subplots(2, 1, figsize=(11, 8.2), gridspec_kw={"height_ratios": [3, 2]})
     a = ax[0]
     a.plot(k(c5.index), c5.values, lw=1.1, color="#3b6ea8", label="비트코인 5분 봉 종가")
-    for y, col, lab in ((P0, "#222", f"지금·진입 {P0:,.0f}"), (lock_px, "#1a9850", f"[120%·25배] 교수님 추월 → 전부 정리 {lock_px:,.0f} ({(lock_px/P0-1)*100:+.1f}%)"),
-                        (guard_px, "#d73027", f"[120%·25배] 강제청산 = 손절 {guard_px:,.0f} ({(guard_px/P0-1)*100:+.1f}%) · 잃는 것 증거금 {N*100/L:.1f}%p → 약 {floor:+.1f}%"),
-                        (lock2, "#66bd63", f"[150%·20배] 교수님 추월 정리 {lock2:,.0f} ({(lock2/P0-1)*100:+.1f}%)"),
-                        (liq2, "#f46d43", f"[150%·20배] 강제청산 {liq2:,.0f} ({(liq2/P0-1)*100:+.1f}%) → 약 {our - 7.5 - cost2:+.1f}%"),
+    for y, col, lab in ((P0, "#222", f"지금 {P0:,.0f}" + (f" · 숏 진입 평균 {float(pos['entry']):,.0f}" if held else "")), (lock_px, "#1a9850", f"교수님 0.3%p 추월 → 전부 정리 약 {lock_px:,.0f} ({(lock_px/P0-1)*100:+.1f}%)"),
+                        (guard_px, "#d73027", (f"강제청산(서버) {guard_px:,.0f} ({(guard_px/P0-1)*100:+.1f}%) → 약 {floor:+.1f}%" if held else f"[120%·25배] 강제청산 = 손절 {guard_px:,.0f} ({(guard_px/P0-1)*100:+.1f}%) · 잃는 것 증거금 {N*100/L:.1f}%p → 약 {floor:+.1f}%")),
                         (lo3, "#999", f"3일 저가 {lo3:,.0f}"), (hi3, "#999", f"3일 고가 {hi3:,.0f}")):
         a.axhline(y, color=col, lw=1.3 if col != "#999" else 0.8, ls="-" if col in ("#222",) else "--")
         a.text(k(c5.index)[0], y, " " + lab, va="bottom", fontsize=9, color=col)
-    a.set_title(f"숏 계획 두 안 — 우리 {our:+.2f}% · 교수님 {prof:+.2f}% (차이 {gap:.2f}%p) · 21등 {ret21:+.2f}%  ({k(c1.index)[-1]:%m/%d %H:%M} KST)", fontsize=11)
+    a.set_title(f"숏 142 BTC·25배 보유 중 — 우리 {our:+.2f}% · 교수님 {prof:+.2f}% (차이 {gap:.2f}%p) · 21등 {ret21:+.2f}%  ({k(c1.index)[-1]:%m/%d %H:%M} KST)", fontsize=11)
     a.set_ylabel("USDT")
     a.grid(alpha=0.25)
     b = ax[1]
