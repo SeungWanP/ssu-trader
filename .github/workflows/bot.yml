@@ -166,6 +166,7 @@ jobs:
             expand-lock) python tools/expand_lock.py ;;
             expand-lock-0133) GAP=0.0137 CUSH=0.0617 NOWN=0.382 H=70 python tools/expand_lock.py ;;   # 11/28 01:33 입력으로 같은 규칙   # 16-11 (읽기만)
             behind-size) python tools/behind_size.py ;;   # 16-10: 뒤처졌을 때 비트코인 크기 (읽기만)
+            btc-now) python tools/btc_now.py ;;   # 지금 비트코인 흐름 (읽기만)
             nq-check) python tools/nq_check.py ;;   # 나스닥 선물·비트코인 지금 (읽기만)
             rival-fills) python tools/rival_fills.py ;;   # 교수님 체결 (공개 피드, 읽기만)
             rev-whatif) python tools/rev_whatif.py ;;   # 판 역추세를 들고 있었다면 (읽기만)
