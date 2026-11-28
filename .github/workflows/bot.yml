@@ -166,6 +166,7 @@ jobs:
             expand-lock) python tools/expand_lock.py ;;
             expand-lock-0133) GAP=0.0137 CUSH=0.0617 NOWN=0.382 H=70 python tools/expand_lock.py ;;   # 11/28 01:33 입력으로 같은 규칙   # 16-11 (읽기만)
             behind-size) python tools/behind_size.py ;;   # 16-10: 뒤처졌을 때 비트코인 크기 (읽기만)
+            entry-trigger) python tools/entry_trigger.py ;;   # 16-16 진입 시점 (읽기만)
             lev-size) python tools/lev_size.py ;;
             lev-size-22) CUSH=0.0897 python tools/lev_size.py ;;
             lev-size-both) python tools/lev_size.py && CUSH=0.0897 python tools/lev_size.py ;;   # 16-15 배수 × 비중 (읽기만)
