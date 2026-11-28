@@ -143,6 +143,17 @@ def plan_btc(b: dict, qty: float, usdt: float, equity: float, px: float | None, 
     return steps, skipped
 
 
+def fut_leverage(obj, sym: str) -> int | None:
+    """지금 포지션의 레버리지 (포지션을 줄일 때는 이 값으로 주문해야 함 — 11/28 서버 거부 '포지션을 줄이면서 레버리지를 바꿀 수는 없습니다')."""
+    for r in find_positions(obj or {}):
+        if str(r.get("symbol")) == sym and r.get("leverage") not in (None, ""):
+            try:
+                return int(float(r["leverage"]))
+            except (TypeError, ValueError):
+                return None
+    return None
+
+
 def fut_state(obj, sym: str) -> tuple[float, float]:
     """GET /api/futures 응답에서 (sym 포지션 수량(롱 +, 숏 −), 선물 지갑 USDT 가용액)."""
     q = 0.0
@@ -176,7 +187,7 @@ def fut_state(obj, sym: str) -> tuple[float, float]:
 
 def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equity: float, mark: float | None,
                  krw_per_usdt: float | None, risk: dict, entered_open: bool, resize: float | None = None,
-                 reduce_to: float | None = None) -> tuple[list, list]:
+                 reduce_to: float | None = None, pos_leverage: int | None = None) -> tuple[list, list]:
     """막바지 선물. 단계: convert(KRW→USDT) → fut_transfer(현물→선물 증거금) → fut_order. 돌려주는 것 (단계, 건너뛴 이유).
     resize: 같은 방향 포지션을 설정(weight × leverage) 크기로 키우는 비율(0~1). 평소(None)에는 진입 수량을 그대로 둔다 —
     가격이 빠질 때 자동으로 채우면 물타기가 되기 때문(11/21). 11/24 주인 결정으로 크기를 키울 때만 명시적으로 켠다."""
@@ -189,14 +200,14 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
         return steps, ["막바지 선물: 마크가격·환율 없음 — 거래 안 함"]
     cap_qty = 0.95 * min(risk["max_order_krw"], equity * risk["max_order_pct_of_equity"] / 100) / krw_per_usdt / mark
 
-    def orders(side, qty, why):
+    def orders(side, qty, why, lev=None):
         n = max(1, math.ceil(qty / cap_qty))
         out = []
         for i in range(n):
             q = floor_step(qty / n, 1e-3) if i < n - 1 else floor_step(qty - floor_step(qty / n, 1e-3) * (n - 1), 1e-3)
             if q > 0:
                 out.append({"type": "fut_order", "symbol": sym, "side": side, "qty": q, "marginMode": e.get("margin_mode", "isolated"),
-                            "leverage": L, "est_krw": round(q * mark * krw_per_usdt),
+                            "leverage": lev or L, "est_krw": round(q * mark * krw_per_usdt),
                             "note": f"{tag} {why}" + (f" ({i+1}/{n} 분할)" if n > 1 else "")})
         return out
     want = {"long": 1, "short": -1}.get(e.get("side")) if e.get("active") else 0
@@ -219,7 +230,7 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
                    "→ 선물 정리 (11/26 주인 결정, 사전 등록 16-4)")
         else:
             why = "막바지 기간 밖 → 선물 청산" if not want else f"{sig} → 방향 바뀜, 기존 포지션 청산"
-        steps += orders("sell" if have > 0 else "buy", abs(pos_qty), why)
+        steps += orders("sell" if have > 0 else "buy", abs(pos_qty), why, pos_leverage)   # 줄이는 주문은 지금 포지션 배수로
         if not want:
             return steps, skip
     elif have == want:
@@ -227,7 +238,7 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
             cut = floor_step(abs(pos_qty) - reduce_to, 1e-3)
             steps += orders("sell" if want > 0 else "buy", cut,
                             f"팀 결정(11/26 11:22): 선물 {abs(pos_qty):g} → {reduce_to:g} BTC — 3배로 늘린 몫 청산, 2배 몫 유지 "
-                            "(교수님 앞섬, 목표 '교수님 이기고 20등 안 안착', 사전 등록 16-8)")
+                            "(교수님 앞섬, 목표 '교수님 이기고 20등 안 안착', 사전 등록 16-8)", pos_leverage)
             return steps, skip
         if want and resize:
             tgt = e["weight"] * L * equity / krw_per_usdt                    # 목표 명목 (USDT)
@@ -449,7 +460,8 @@ def build(st: dict, portfolio: Path, equity: float, futures: dict | None = None,
         spot_left = wallets(portfolio).get("USDT", 0.0) - sum(x.get("est_krw", 0) for x in res.get("btc_steps", [])
                                                            if x["type"] == "spot" and x["side"] == "buy") / (kpu or 1)
         eg_state = json.loads((ROOT / "state" / "endgame.json").read_text(encoding="utf-8")) if (ROOT / "state" / "endgame.json").exists() else {}
-        steps, skip = plan_endgame(e, fut_pos, fut_usdt, max(0.0, spot_left), equity, mark, kpu, risk, bool(eg_state.get("open")), resize, reduce_to)
+        steps, skip = plan_endgame(e, fut_pos, fut_usdt, max(0.0, spot_left), equity, mark, kpu, risk, bool(eg_state.get("open")), resize, reduce_to,
+                                   fut_leverage(futures, e.get("symbol", "BTCUSDT.P")))
         res["fut_steps"] = steps
         res["skipped"] += skip
     out = ROOT / "state" / "order_plan.json"

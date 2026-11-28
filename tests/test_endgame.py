@@ -280,5 +280,19 @@ _s, _ = plan_endgame({**_e2, **{k: _e5[k] for k in ("active", "side", "weight", 
 _cl = [x for x in _s if x.get("side") == "sell" and "청산" in x.get("note", "")]
 check("force_side short: 롱 45.035 청산 후 숏 진입", abs(sum(x["qty"] for x in _cl) - 45.035) < 2e-3 and any(x.get("side") == "sell" and "청산" not in x.get("note", "") for x in _s))
 
+# 17. 11/28 서버 거부 '포지션을 줄이면서 레버리지를 바꿀 수는 없습니다' → 청산·줄이기 주문은 지금 포지션 배수(3)로, 새 진입만 설정 배수(25)
+_e6 = autopilot.endgame_state({**EG, "force_side": "short", "weight": 0.048, "leverage": 25}, True, "approved", {"side": "long"}, crs)
+_s, _ = plan_endgame({**_e2, **{k: _e6[k] for k in ("active", "side", "weight", "leverage", "rule")}}, 45.035, 3.0e6, 0.0, 9.4e9, 59000, _k2,
+                     {**_r, "max_futures_leverage": 25}, True, None, None, 3)
+_cl = [x for x in _s if x.get("type") == "fut_order" and "청산" in x.get("note", "")]
+_op = [x for x in _s if x.get("type") == "fut_order" and "청산" not in x.get("note", "")]
+check("롱→숏 뒤집기: 청산 주문은 3배, 새 숏은 25배", _cl and _op and all(x["leverage"] == 3 for x in _cl) and all(x["leverage"] == 25 for x in _op))
+check("롱→숏 뒤집기: 청산 45.035 BTC", abs(sum(x["qty"] for x in _cl) - 45.035) < 2e-3)
+_s, _ = plan_endgame(_e2, 175.664, 0.0, 0.0, 9.55e9, 61000, _k2, _r, True, None, 45.035, 3)
+check("줄이기(reduce_to)도 지금 포지션 배수", _s and all(x["leverage"] == 3 for x in _s))
+_pf = {"positions": [{"symbol": "BTCUSDT.P", "qty": 45.035, "leverage": 3}]}
+import plan_orders as _po  # noqa: E402
+check("fut_leverage: 포지션 배수 읽기", _po.fut_leverage(_pf, "BTCUSDT.P") == 3 and _po.fut_leverage({}, "BTCUSDT.P") is None)
+
 print(f"{ok} 통과 · {bad} 실패")
 sys.exit(1 if bad else 0)
