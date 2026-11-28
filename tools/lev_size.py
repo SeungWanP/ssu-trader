@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import os
 
 import numpy as np
 import yfinance as yf
@@ -40,7 +41,6 @@ def sim(C, Hh, step, H, GAP, CUSH, NOWC, n, L, side=-1, Lo=None):
 
 
 def main() -> int:
-    import os
     GAP, NOWC = 0.0199, 0.379
     CUSH = float(os.environ.get("CUSH", "0.0558"))
     m5 = yf.download("BTC-USD", period="60d", interval="5m", auto_adjust=False, progress=False)
@@ -53,19 +53,20 @@ def main() -> int:
     samples = {}
     P, Hi, Lw = c5.values, h5.reindex(c5.index).values, l5.reindex(c5.index).values
     H = 600
-    st = range(0, len(P) - H, 6)
+    PRE = float(os.environ.get("PRE24", "0"))        # 16-17: 시작 직전 24시간 수익 ≤ PRE 인 시점만
+    st = [s for s in range(288, len(P) - H, 6) if not PRE or P[s] / P[s - 288] - 1 <= PRE]
     samples["5분 봉 60일"] = (np.array([P[s + 1:s + H + 1] / P[s] - 1 for s in st]), np.array([np.maximum.accumulate(Hi[s + 1:s + H + 1]) / P[s] - 1 for s in st]), 6,
                            np.array([np.minimum.accumulate(Lw[s + 1:s + H + 1]) / P[s] - 1 for s in st]))
     P, Hi, Lw = c1.values, hh1.reindex(c1.index).values, ll1.reindex(c1.index).values
     H = 50
-    st = [s for s in range(len(P) - H) if (c1.index[s].date() - dt.timedelta(days=1)) in crash]
+    st = [s for s in range(24, len(P) - H) if (c1.index[s].date() - dt.timedelta(days=1)) in crash and (not PRE or P[s] / P[s - 24] - 1 <= PRE)]
     samples["1시간 봉 2년 급락 국면"] = (np.array([P[s + 1:s + H + 1] / P[s] - 1 for s in st]), np.array([np.maximum.accumulate(Hi[s + 1:s + H + 1]) / P[s] - 1 for s in st]), 1,
                                    np.array([np.minimum.accumulate(Lw[s + 1:s + H + 1]) / P[s] - 1 for s in st]))
     print("# 사전 등록 16-15 — 숏 명목 × 배수 (강제청산이 즉시 손절)\n")
     print(f"- 출발 1.99%p 뒤 · 지키는 선까지 {CUSH*100:.2f}%p · 총자산 약 {EQ_USDT/1e6:.1f}M USDT · 등급 가정 {TIERS}\n")
     res = {}
     for lab, (C, Hm, step, Lm) in samples.items():
-        print(f"## {lab} ({len(C)}구간)\n")
+        print(f"## {lab} ({len(C)}구간) — 50시간 수익 평균 {C[:, -1].mean()*100:+.2f}% · 오른 비율 {(C[:, -1] > 0).mean():.0%}\n")
         print("| 방향 | 명목 | 배수 | 증거금 | 버티는 폭 | 이김 | 지키는 선 밖 | 강제청산 먼저 |")
         print("|---|---:|---:|---:|---:|---:|---:|---:|")
         for side in (-1, 1):
