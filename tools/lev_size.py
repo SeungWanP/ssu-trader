@@ -40,7 +40,9 @@ def sim(C, Hh, step, H, GAP, CUSH, NOWC, n, L):
 
 
 def main() -> int:
-    GAP, CUSH, NOWC = 0.0199, 0.0558, 0.379
+    import os
+    GAP, NOWC = 0.0199, 0.379
+    CUSH = float(os.environ.get("CUSH", "0.0558"))
     m5 = yf.download("BTC-USD", period="60d", interval="5m", auto_adjust=False, progress=False)
     c5, h5 = m5["Close"].squeeze().dropna(), m5["High"].squeeze()
     h1 = yf.download("BTC-USD", period="730d", interval="1h", auto_adjust=False, progress=False)
@@ -58,11 +60,11 @@ def main() -> int:
     st = [s for s in range(len(P) - H) if (c1.index[s].date() - dt.timedelta(days=1)) in crash]
     samples["1시간 봉 2년 급락 국면"] = (np.array([P[s + 1:s + H + 1] / P[s] - 1 for s in st]), np.array([np.maximum.accumulate(Hi[s + 1:s + H + 1]) / P[s] - 1 for s in st]), 1)
     print("# 사전 등록 16-15 — 숏 명목 × 배수 (강제청산이 즉시 손절)\n")
-    print(f"- 출발 1.99%p 뒤 · 21등까지 5.58%p · 총자산 약 {EQ_USDT/1e6:.1f}M USDT · 등급 가정 {TIERS}\n")
+    print(f"- 출발 1.99%p 뒤 · 지키는 선까지 {CUSH*100:.2f}%p · 총자산 약 {EQ_USDT/1e6:.1f}M USDT · 등급 가정 {TIERS}\n")
     res = {}
     for lab, (C, Hm, step) in samples.items():
         print(f"## {lab} ({len(C)}구간)\n")
-        print("| 명목 | 배수 | 증거금 | 버티는 상승 | 이김 | 21등 밖 | 강제청산 먼저 |")
+        print("| 명목 | 배수 | 증거금 | 버티는 상승 | 이김 | 지키는 선 밖 | 강제청산 먼저 |")
         print("|---:|---:|---:|---:|---:|---:|---:|")
         for n in (0.8, 1.2, 1.5, 2.0, 3.0):
             for L in (3, 5, 10, 15, 20, 25, 35, 50):
