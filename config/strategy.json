@@ -147,7 +147,7 @@
       "force_side": "short",
       "lockin": {
         "rival_id": "testcrew",
-        "buffer_pct": 0.6
+        "buffer_pct": 1.5
       }
     }
   },
