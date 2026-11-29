@@ -173,7 +173,7 @@ jobs:
             expand-lock-0133) GAP=0.0137 CUSH=0.0617 NOWN=0.382 H=70 python tools/expand_lock.py ;;   # 11/28 01:33 입력으로 같은 규칙   # 16-11 (읽기만)
             behind-size) python tools/behind_size.py ;;   # 16-10: 뒤처졌을 때 비트코인 크기 (읽기만)
             flip60k) python tools/flip60k.py ;;   # 16-18 (읽기만)
-            peer-beta) python tools/peer_beta.py s28 s32 s16 ;;   # 다른 계좌 비트코인 민감도 (읽기만)
+            peer-beta) python tools/peer_beta.py s43 s32 ;;   # 다른 계좌 비트코인 민감도 (읽기만)
             rows-dump) python tools/rows_dump.py HUN 배스킨로빈슨 김장군 samgyeopsal 해뇨띠 ;;   # 순위표 줄 (읽기만)
             dir-now) python tools/dir_now.py ;;   # 16-20 (읽기만)
             dir-now-2300) P0=59695 GAP=0.0348 CUSH=0.0688 HH=25 python tools/dir_now.py ;;
