@@ -202,9 +202,13 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
 
     def orders(side, qty, why, lev=None):
         n = max(1, math.ceil(qty / cap_qty))
+        base = math.ceil(qty / n / 1e-3 - 1e-9) * 1e-3      # 11/30 시험에서 찾음: 내림으로 나누면 남은 몫이 마지막 조각에 몰려 1회 한도를 넘음 → 올림으로 나눠 마지막이 가장 작게
+        if base > cap_qty:
+            n += 1
+            base = math.ceil(qty / n / 1e-3 - 1e-9) * 1e-3
         out = []
         for i in range(n):
-            q = floor_step(qty / n, 1e-3) if i < n - 1 else floor_step(qty - floor_step(qty / n, 1e-3) * (n - 1), 1e-3)
+            q = round(base, 3) if i < n - 1 else floor_step(qty - base * (n - 1) + 1e-9, 1e-3)
             if q > 0:
                 out.append({"type": "fut_order", "symbol": sym, "side": side, "qty": q, "marginMode": e.get("margin_mode", "isolated"),
                             "leverage": lev or L, "est_krw": round(q * mark * krw_per_usdt),

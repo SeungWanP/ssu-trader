@@ -304,5 +304,14 @@ check("reopen: 숏 142.344 되사기(25배) 후 새 숏(10배)", abs(sum(x["qty"
       and _op and all(x["leverage"] == 10 for x in _op))
 check("reopen: 새 숏 명목 ≈ 150%", abs(sum(x["qty"] for x in _op) * 59600 * _k2 / 9.26e9 - 1.5) < 0.03)
 
+# 19. 11/30 시험 실행에서 찾음: 나눈 마지막 조각이 1회 한도(1억)를 넘어 막힘 → 모든 조각이 한도 안, 합계는 그대로
+_e8 = autopilot.endgame_state({**EG, "force_side": "short", "weight": 0.30, "leverage": 10}, True, "approved", {"side": "short"}, crs)
+_s, _ = plan_endgame({**_e2, **{k: _e8[k] for k in ("active", "side", "weight", "leverage", "rule")}, "resize_note": "시험"},
+                     -230.084, 3.0e6, 0.0, 8.946e9, 60600, _k2, {**_r, "max_futures_leverage": 25}, True, 1.0, None, 10)
+_op = [x for x in _s if x.get("type") == "fut_order"]
+check("키우기: 조각마다 1회 한도 1억 안", _op and all(x["est_krw"] <= 1e8 for x in _op))
+check("키우기: 숏 명목 ≈ 총자산 3배", abs((sum(x["qty"] for x in _op) / 0.995 + 230.084) * 60600 * _k2 / 8.946e9 - 3.0) < 0.05)
+check("키우기: 주문 이유에 주인 지시 문구", all("시험" in x["note"] for x in _op))
+
 print(f"{ok} 통과 · {bad} 실패")
 sys.exit(1 if bad else 0)
