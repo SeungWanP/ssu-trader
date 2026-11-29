@@ -167,6 +167,7 @@ def main():
                     help="막바지 선물을 설정 크기(weight×leverage)로 키우는 비율 0~1 (11/24 주인 결정, --futures-only 와 함께). 평소에는 수량 유지")
     ap.add_argument("--reduce-to", type=float, default=None,
                     help="막바지 선물을 이 수량(BTC)까지 줄임 (11/26 팀 결정, --futures-only 와 함께). 그 뒤 평소 실행은 수량 유지")
+    ap.add_argument("--reduce-note", default=None, help="--reduce-to 주문 이유 ({frm}·{to} 사용 가능)")
     ap.add_argument("--sell-kospi-all", action="store_true",
                     help="코스피 보유 전량 매도 (11/26 팀 결정 '코스피는 종가에 매도'). 다른 코스피 주문은 내지 않음")
     a = ap.parse_args()
@@ -217,6 +218,8 @@ def main():
         (STATE / "rules.json").write_text(json.dumps(fetch("/api/rules"), ensure_ascii=False, indent=1), encoding="utf-8")
     except Exception:  # noqa: BLE001
         pass
+    if a.reduce_note and st.get("endgame"):
+        st["endgame"]["reduce_note"] = a.reduce_note
     res = po.build(st, STATE / "portfolio.json", equity, futures, resize=a.resize if a.futures_only else None,
                    reduce_to=a.reduce_to if a.futures_only else None, sell_all=a.sell_kospi_all)
     k_orders, b_steps = res["orders"], res.get("btc_steps", [])

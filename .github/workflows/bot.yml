@@ -34,7 +34,7 @@ permissions:
 # 30분마다 오는 감시·명령 확인이 대기 중인 주문·판단을 지우지 않게 한다. 주문끼리는 같은 묶음이라 겹쳐 돌지 않는다.
 concurrency:
   group: >-
-    trading-bot-${{ (inputs.mode == 'tick' || inputs.mode == 'tick-sim' || inputs.mode == 'endgame' || inputs.mode == 'rival-check' || inputs.mode == 'endgame-reduce-team' || inputs.mode == 'endgame-resize-120' || inputs.mode == 'kospi-sell-all' || inputs.mode == 'endgame-close-all' || startsWith(inputs.mode, 'endgame-resize') || contains(github.event.schedule, '5 * * 1-5') || github.event.schedule == '4 6 * * 1-5' || github.event.schedule == '22 0 * * *') && 'trade'
+    trading-bot-${{ (inputs.mode == 'tick' || inputs.mode == 'tick-sim' || inputs.mode == 'endgame' || inputs.mode == 'rival-check' || inputs.mode == 'endgame-reduce-team' || inputs.mode == 'endgame-resize-120' || startsWith(inputs.mode, 'endgame-guard21') || inputs.mode == 'kospi-sell-all' || inputs.mode == 'endgame-close-all' || startsWith(inputs.mode, 'endgame-resize') || contains(github.event.schedule, '5 * * 1-5') || github.event.schedule == '4 6 * * 1-5' || github.event.schedule == '22 0 * * *') && 'trade'
     || (inputs.mode == 'autopilot' || inputs.mode == 'autopilot-backup' || inputs.mode == 'summary' || contains(github.event.schedule, '7 * * 1-5') || github.event.schedule == '23 9 * * 1-5') && 'plan'
     || 'misc' }}
   cancel-in-progress: false
@@ -80,7 +80,7 @@ jobs:
         run: pip install -q -r requirements-bot.txt
 
       - name: 시세 캐시
-        if: contains(fromJSON('["tick","tick-sim","autopilot","endgame","endgame-sim","endgame-resize-half","endgame-resize","endgame-resize-sim","rival-check","endgame-reduce-team","endgame-resize-120","endgame-resize-120-sim","kospi-sell-all","kospi-sell-all-sim","endgame-close-all"]'), steps.m.outputs.mode)
+        if: contains(fromJSON('["tick","tick-sim","autopilot","endgame","endgame-sim","endgame-resize-half","endgame-resize","endgame-resize-sim","rival-check","endgame-reduce-team","endgame-resize-120","endgame-resize-120-sim","endgame-guard21","endgame-guard21-sim","kospi-sell-all","kospi-sell-all-sim","endgame-close-all"]'), steps.m.outputs.mode)
         uses: actions/cache@v4
         with:
           path: data
@@ -120,6 +120,8 @@ jobs:
             endgame-resize-half) python tools/execute_plan.py --futures-only --resize 0.5 ;;   # 막바지 선물 크기 키우기 절반 (11/24 주인 결정)
             endgame-resize) python tools/execute_plan.py --futures-only --resize 1.0 ;;        # 막바지 선물 크기 키우기 나머지
             endgame-resize-sim) python tools/execute_plan.py --futures-only --resize 0.5 --simulate ;;
+            endgame-guard21) python tools/execute_plan.py --futures-only --reduce-to 102.7 --reduce-note "21등 간격 지키기(11/29 주인 요청 '21등이랑 간격도 신경써'): 21등이 −11.5% → −9.3% 로 올라와 강제청산 때 21등 아래가 됨 → 숏 {frm:g} → {to:g} BTC 로 줄여 청산돼도 21등보다 1%p 위" ;;
+            endgame-guard21-sim) python tools/execute_plan.py --futures-only --reduce-to 102.7 --simulate --reduce-note "21등 간격 지키기 시험" ;;
             endgame-resize-120) python tools/execute_plan.py --futures-only --resize 0.73 ;;   # 16-11: 명목 약 38% → 약 120% (설정 150% 까지의 73%)
             endgame-resize-120-sim) python tools/execute_plan.py --futures-only --resize 0.73 --simulate ;;
             endgame-reduce-team) python tools/execute_plan.py --futures-only --reduce-to 45.035 ;;   # 11/26 팀 결정: 3배 몫 청산, 2배 몫 45.035 BTC 유지

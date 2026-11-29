@@ -236,9 +236,9 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
     elif have == want:
         if want and reduce_to is not None and abs(pos_qty) > reduce_to + 5e-4:   # 11/26 팀 결정: 3배로 늘린 몫만 청산
             cut = floor_step(abs(pos_qty) - reduce_to, 1e-3)
-            steps += orders("sell" if want > 0 else "buy", cut,
-                            f"팀 결정(11/26 11:22): 선물 {abs(pos_qty):g} → {reduce_to:g} BTC — 3배로 늘린 몫 청산, 2배 몫 유지 "
-                            "(교수님 앞섬, 목표 '교수님 이기고 20등 안 안착', 사전 등록 16-8)", pos_leverage)
+            why_r = e.get("reduce_note") or (f"팀 결정(11/26 11:22): 선물 {abs(pos_qty):g} → {reduce_to:g} BTC — 3배로 늘린 몫 청산, 2배 몫 유지 "
+                                             "(교수님 앞섬, 목표 '교수님 이기고 20등 안 안착', 사전 등록 16-8)")
+            steps += orders("sell" if want > 0 else "buy", cut, why_r.format(frm=abs(pos_qty), to=reduce_to), pos_leverage)
             return steps, skip
         if want and resize:
             tgt = e["weight"] * L * equity / krw_per_usdt                    # 목표 명목 (USDT)
