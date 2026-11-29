@@ -95,6 +95,13 @@ def main() -> int:
     print(f"# 사전 등록 16-24 — {now:%m/%d %H:%M} · 우리 {OUR:+.2f}% · HUN {HUN0:+.2f}% · 교수님 {PROF0:+.2f}% · 비트코인 {P0:,.0f}")
     print(f"- 지금: {'숏' if side0 < 0 else '롱' if side0 > 0 else '없음'} {q:.3f} BTC · 명목 {n0:.0f}%p (총자산의 {n0/E:.1f}배) · 증거금 {m0:.1f}%p · USDT {krw:,.0f}원\n")
 
+    m1 = yf.download("BTC-USD", period="1d", interval="1m", auto_adjust=False, progress=False)["Close"].squeeze().dropna()
+    if len(m1) > 240:
+        pm = float(m1.iloc[-1])
+        chg = {k: (pm / float(m1.iloc[-1 - k]) - 1) * 100 for k in (15, 60, 240)}
+        last = m1.tail(240)
+        print(f"- 1분 봉 (지금 {m1.index[-1].tz_convert('Asia/Seoul'):%H:%M}): {pm:,.0f} · 15분 {chg[15]:+.2f}% · 1시간 {chg[60]:+.2f}% · 4시간 {chg[240]:+.2f}% · "
+              f"4시간 고 {float(last.max()):,.0f} / 저 {float(last.min()):,.0f} · 20분 평균 {float(m1.tail(20).mean()):,.0f} · 60분 평균 {float(m1.tail(60).mean()):,.0f}\n")
     b1 = yf.download("BTC-USD", period="730d", interval="1h", auto_adjust=False, progress=False)
     b5 = yf.download("BTC-USD", period="60d", interval="5m", auto_adjust=False, progress=False)
     n5 = yf.download("^NDX", period="60d", interval="5m", auto_adjust=False, progress=False)
@@ -135,6 +142,16 @@ def main() -> int:
     for label, H in cases.items():
         if H > 0:
             st = rng.integers(0, len(cv) - H - 1, SIMS)
+            ch = int(os.environ.get("COND_H", "0"))
+            if ch:
+                cur6 = cv[-1] / cv[-1 - ch] - 1
+                idx = np.arange(ch, len(cv) - H - 1)
+                past = cv[idx] / cv[idx - ch] - 1
+                cand = idx[np.abs(past - cur6) < 0.005]
+                print(f"- 분봉 조건({label}): 최근 {ch}시간 비트코인 {cur6*100:+.2f}% — 비슷했던 과거 시점 {len(cand)}개"
+                      + (" → 그 시점들에서만 뽑음" if len(cand) >= 300 else " → 300개 미만이라 전체에서 뽑음"))
+                if len(cand) >= 300:
+                    st = rng.choice(cand, SIMS)
             pr = cv[st + H] / cv[st] - 1
             pmax = np.array([hv[s + 1:s + H + 1].max() for s in st]) / cv[st] - 1
             pmin = np.array([lv[s + 1:s + H + 1].min() for s in st]) / cv[st] - 1
@@ -204,7 +221,7 @@ def main() -> int:
             our, pliq, orders, cost = r
             top, beat = rank_stats(our)
             r22 = sorted(others, reverse=True)[20] if len(others) > 20 else -999
-            results.append(dict(when=label, name=name, N=N, L=L, top=top, beat=beat, med=np.median(our), worst=np.percentile(our, 1), b22=(our < r22).mean(),
+            results.append(dict(when=label, name=name, N=N, L=L, top=top, beat=beat, med=np.median(our), worst=np.percentile(our, 1), mean=our.mean(), b22=(our < r22).mean(),
                                 liq=pliq, orders=orders, cost=cost, stop=self_hit[-1] if self_hit else 0.0))
             self_hit.clear()
     df = pd.DataFrame(results)
@@ -213,12 +230,12 @@ def main() -> int:
         d = df[df.when == label]
         print(f"\n## {label} 들어가기 (마감까지 {'%d시간 반' % cases[label] if cases[label] else '30분'})")
         base = d[d.name.isin(["유지", "현금"])]
-        print("| 안 | 명목(총자산 배) | 배수 | 교수님 이기기 | 20등 안 | 22등 아래 | 중앙값 | 1% 최악 | 강제청산 | 손절 | 주문 수 |")
-        print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+        print("| 안 | 명목(총자산 배) | 배수 | 교수님 이기기 | 20등 안 | 22등 아래 | 평균 | 중앙값 | 1% 최악 | 강제청산 | 손절 | 주문 수 |")
+        print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
         show = pd.concat([base, d[~d.name.isin(["유지", "현금"])].sort_values(["beat", "top"], ascending=False).groupby("name").head(int(os.environ.get("TOPN", "6")))])
         for _, x in show.iterrows():
             flag = " (한도 넘음)" if x.orders > LIMIT else ""
-            print(f"| {x['name']} | {x.N if x.N else '-'} | {x.L if x.L else '-'} | {x.beat:.0%} | {x.top:.0%} | {x.b22:.0%} | {x.med:+.1f}% | {x.worst:+.1f}% | {x.liq:.0%} | {x.stop:.0%} | {x.orders}{flag} |")
+            print(f"| {x['name']} | {x.N if x.N else '-'} | {x.L if x.L else '-'} | {x.beat:.0%} | {x.top:.0%} | {x.b22:.0%} | {x.mean:+.1f}% | {x.med:+.1f}% | {x.worst:+.1f}% | {x.liq:.0%} | {x.stop:.0%} | {x.orders}{flag} |")
         # 방향별 가장 좋은 것 (교수님 기준) + 같은 방향 배수별 최고
         for nm in ("숏", "롱"):
             dd = d[d.name == nm]
@@ -232,7 +249,10 @@ def main() -> int:
     ok = df[df.orders <= LIMIT]
     bmax = ok.beat.max()
     cand = ok[ok.beat >= bmax - 0.01]
-    cand = cand[cand.top >= cand.top.max() - 1e-9].sort_values("worst", ascending=False)
+    if os.environ.get("JUDGE_MEAN"):
+        cand = cand[cand.top >= cand.top.max() - 0.01].sort_values("mean", ascending=False)
+    else:
+        cand = cand[cand.top >= cand.top.max() - 1e-9].sort_values("worst", ascending=False)
     p = cand.iloc[0]
     print(f"\n- 판정 (사전 등록 16-24): **{p.when} · {p['name']} 명목 {p.N}배 · {p.L}배** — 교수님 {p.beat:.0%} · 20등 {p.top:.0%} · 1% 최악 {p.worst:+.1f}% · 강제청산 {p.liq:.0%}")
     allb = df.beat.max()
