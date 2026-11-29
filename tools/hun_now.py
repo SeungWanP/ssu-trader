@@ -6,8 +6,9 @@ import datetime as dt
 import numpy as np
 import yfinance as yf
 
-P0, KRW = 59900.0, 1336.0
-OUR, PROF, HUN, HB, SAM = -8.17, -3.95, -13.14, 2.9, -15.54
+import os
+P0, KRW = float(os.environ.get("P0", "59900")), 1336.0
+OUR, PROF, HUN, HB, SAM = float(os.environ.get("OUR", "-8.17")), -3.95, float(os.environ.get("HUN", "-13.14")), 2.9, -15.54
 QS, LIQS = 230.084, 64952.0
 BUF, CC = 0.6, 0.0013
 
@@ -59,7 +60,8 @@ def main() -> int:
     m50 = d.rolling(50).mean()
     crash = {i.date() for k, (i, v) in enumerate(d.items()) if k >= 50 and v / m50.iloc[k] - 1 <= -0.15 and v / d.iloc[k - 30] - 1 <= -0.15}
     S = {}
-    for lab, df, H, step, filt in (("60일", m5, 23 * 12, 6, None), ("2년 급락", h1, 23, 1, crash)):
+    HH = int(os.environ.get("HH", "23"))
+    for lab, df, H, step, filt in (("60일", m5, HH * 12, 6, None), ("2년 급락", h1, HH, 1, crash)):
         c = df["Close"].squeeze().dropna()
         hh = df["High"].squeeze().reindex(c.index).values
         ll = df["Low"].squeeze().reindex(c.index).values
