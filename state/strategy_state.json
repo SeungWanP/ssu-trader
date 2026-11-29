@@ -266,15 +266,15 @@
     "margin_mode": "isolated",
     "ma_n": 100,
     "side": "short",
-    "close": 59315.85,
-    "ma": 77248.14,
+    "close": 59321.421875,
+    "ma": 77248.2,
     "asof": "2026-11-28",
     "flipped": false,
     "ok": true,
     "approval": "approved",
     "rule": "주인 결정 short 고정 (사전 등록 16-13)",
     "crash": true,
-    "crash_dist_ma": -0.196,
+    "crash_dist_ma": -0.1959,
     "crash_ret_lb": -0.2373
   },
   "dividend": {

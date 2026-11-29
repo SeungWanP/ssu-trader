@@ -4,12 +4,341 @@
   "rebalance": true,
   "equity_target": 0,
   "orders": [],
-  "skipped": [
-    "막바지 선물: 숏 142.344 BTC 유지"
-  ],
+  "skipped": [],
   "turnover_krw": 0,
   "est_cost_krw": 0,
   "btc_steps": [],
   "btc_target_weight": 0.0,
-  "fut_steps": []
+  "fut_steps": [
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (1/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (2/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (3/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (4/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (5/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (6/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (7/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (8/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (9/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (10/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (11/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (12/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (13/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (14/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (15/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (16/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (17/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (18/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (19/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (20/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (21/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (22/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (23/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (24/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (25/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (26/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (27/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (28/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (29/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (30/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (31/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.201,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 93673664,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (32/33 분할)"
+    },
+    {
+      "type": "fut_order",
+      "symbol": "BTCUSDT.P",
+      "side": "buy",
+      "qty": 1.212,
+      "marginMode": "isolated",
+      "leverage": 25,
+      "est_krw": 94531624,
+      "note": "[막바지·2026-11-17~2026-11-30] 21등 간격 지키기 시험 (33/33 분할)"
+    }
+  ]
 }
