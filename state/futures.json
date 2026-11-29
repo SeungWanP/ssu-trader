@@ -2,33 +2,10 @@
  "wallets": {
   "BTC": 0,
   "ETH": 0,
-  "USDT": 3850160.588843494
+  "USDT": 4260114.467274177
  },
- "positions": [
-  {
-   "symbol": "BTCUSDT.P",
-   "label": "BTC 무기한 (USD-M)",
-   "kind": "usdm",
-   "marginMode": "isolated",
-   "qty": -61.985,
-   "entry": 60165.97835331502,
-   "mark": 59495.19492754,
-   "leverage": 10,
-   "isolatedMargin": 372938.81682302133,
-   "unrealized": 41578.510646664734,
-   "maintMargin": 24878.09657583567,
-   "liquidationPrice": 65718.98159732437,
-   "liquidationNote": null,
-   "fundingPaid": 960.5844468662401,
-   "realized": 409952.9479039968,
-   "asset": "USDT",
-   "notional": 3687809.657583567,
-   "marginBalance": 414517.32746968605,
-   "fundingRate": 9.618e-05,
-   "nextFunding": 1795996800000
-  }
- ],
- "equityKrw": 5694382831.913708,
+ "positions": [],
+ "equityKrw": 5688346457.616721,
  "events": [
   {
    "id": 1246,
