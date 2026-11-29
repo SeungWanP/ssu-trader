@@ -231,7 +231,9 @@ def main():
         w_, l_ = a.grow_to
         st["endgame"].update(weight=w_, leverage=int(l_),
                              resize_note=(f"주인 지시(11/30 04:02, 대화): 숏 명목 {w_*l_:.1f}배(총자산) · {int(l_)}배수 — "
-                                          "사전 등록 16-25 판정(교수님 12%·20등 39%·손절선 22등+0.6%p)"))
+                                          "사전 등록 16-25 판정(교수님 12%·20등 39%·손절선 22등+0.6%p)") if w_ * l_ < 4 else
+                             (f"주인 위임(11/30 04:30): 숏 명목 {w_*l_:.1f}배(총자산) · {int(l_)}배수, 손절선 끔 — "
+                              "사전 등록 16-27 판정(교수님 23→29%, 20등 61→55%)"))
         a.resize = 1.0
         say(f"- 크기 키우기: 명목 총자산 {w_*l_:.1f}배 · {int(l_)}배수 (설정 파일은 그대로, 이번 한 번)")
     if a.reduce_note and st.get("endgame"):
@@ -389,6 +391,8 @@ def main():
         say("- ⛔ 텔레그램 /halt — 선물 단계를 하지 않고 멈춤")
         return finish(stats)
     if f_steps:
+        f_steps = fit_daily_limit(f_steps, today)
+    if f_steps:
         r = run_futures(f_steps, run, stats)
         if r is not None:
             return r
@@ -453,6 +457,25 @@ def eg_save(**kw):
     cur.update(kw)
     p.write_text(json.dumps(cur, ensure_ascii=False), encoding="utf-8")
     return cur
+
+
+def fit_daily_limit(steps: list, today: str) -> list:
+    """11/30: 하루 주문 한도(risk.json max_orders_per_day) 안에 들도록 선물 단계를 자른다 — 넘는 몫을 보내 훅에 막히고
+    다음 실행마다 같은 차단을 되풀이하지 않게(같은 실수 반복 금지). 환전·이체도 장부에 한 줄씩이라 같이 센다."""
+    try:
+        risk = json.loads((ROOT / "risk.json").read_text(encoding="utf-8"))
+        used = sum(1 for ln in (ROOT / "journal" / "trades.jsonl").read_text(encoding="utf-8").splitlines()
+                   if f'"ts": "{today}' in ln)
+    except (OSError, ValueError, KeyError):
+        return steps
+    left = int(risk.get("max_orders_per_day", 10**9)) - used - 1
+    if len(steps) <= left:
+        return steps
+    if left <= 0:
+        say(f"- 오늘 주문 한도({risk['max_orders_per_day']}건)를 다 써서 선물 단계는 내일(자정 뒤) 실행 — 지금은 보내지 않음")
+        return []
+    say(f"- 오늘 주문 한도 때문에 선물 {len(steps)}단계 중 {left}단계만 실행 (나머지는 다음 실행·자정 뒤)")
+    return steps[:left]
 
 
 def run_futures(steps, run, stats):

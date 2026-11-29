@@ -80,7 +80,7 @@ jobs:
         run: pip install -q -r requirements-bot.txt
 
       - name: 시세 캐시
-        if: contains(fromJSON('["tick","tick-sim","autopilot","endgame","endgame-sim","endgame-resize-half","endgame-resize","endgame-resize-sim","rival-check","endgame-reduce-team","endgame-resize-120","endgame-resize-120-sim","endgame-guard21","endgame-guard21-sim","endgame-reopen-150","endgame-reopen-200","endgame-reopen-150-sim","endgame-reopen-200-sim","endgame-grow-300","endgame-grow-300-sim","kospi-sell-all","kospi-sell-all-sim","endgame-close-all"]'), steps.m.outputs.mode)
+        if: contains(fromJSON('["tick","tick-sim","autopilot","endgame","endgame-sim","endgame-resize-half","endgame-resize","endgame-resize-sim","rival-check","endgame-reduce-team","endgame-resize-120","endgame-resize-120-sim","endgame-guard21","endgame-guard21-sim","endgame-reopen-150","endgame-reopen-200","endgame-reopen-150-sim","endgame-reopen-200-sim","endgame-grow-300","endgame-grow-300-sim","endgame-grow-600","endgame-grow-600-sim","kospi-sell-all","kospi-sell-all-sim","endgame-close-all"]'), steps.m.outputs.mode)
         uses: actions/cache@v4
         with:
           path: data
@@ -126,6 +126,8 @@ jobs:
             endgame-reopen-200-sim) python tools/execute_plan.py --futures-only --reopen 0.20 10 --simulate ;;
             endgame-grow-300) python tools/execute_plan.py --futures-only --grow-to 0.30 10 ;;   # 11/30 주인 지시: 숏 명목 총자산 3배·10배수 (16-25)
             endgame-grow-300-sim) python tools/execute_plan.py --futures-only --grow-to 0.30 10 --simulate ;;
+            endgame-grow-600) python tools/execute_plan.py --futures-only --grow-to 0.60 10 ;;   # 11/30 04:30 주인 요청 16-27 판정 숏 6배·10배수, 손절선 끔
+            endgame-grow-600-sim) python tools/execute_plan.py --futures-only --grow-to 0.60 10 --simulate ;;
             endgame-guard21) python tools/execute_plan.py --futures-only --reduce-to 102.7 --reduce-note "21등 간격 지키기(11/29 주인 요청 '21등이랑 간격도 신경써'): 21등이 −11.5% → −9.3% 로 올라와 강제청산 때 21등 아래가 됨 → 숏 {frm:g} → {to:g} BTC 로 줄여 청산돼도 21등보다 1%p 위" ;;
             endgame-guard21-sim) python tools/execute_plan.py --futures-only --reduce-to 102.7 --simulate --reduce-note "21등 간격 지키기 시험" ;;
             endgame-resize-120) python tools/execute_plan.py --futures-only --resize 0.73 ;;   # 16-11: 명목 약 38% → 약 120% (설정 150% 까지의 73%)
@@ -136,7 +138,7 @@ jobs:
             kospi-sell-all-sim) python tools/execute_plan.py --sell-kospi-all --simulate ;;
             rank-alert) echo "순위 알림만 (위 단계)" ;;
             rank-alert-test) python tools/rank_alert.py --test ;;
-            rival-check) if FLOOR_RANK=22 FLOOR_GAP=0.6 python tools/rival_check.py; then python tools/execute_plan.py --futures-only; fi ;;   # 교수님을 앞서면 선물 정리 (11/26 주인 결정, 사전 등록 16-4)
+            rival-check) if python tools/rival_check.py; then python tools/execute_plan.py --futures-only; fi ;;   # 교수님을 앞서면 선물 정리 (11/26 주인 결정, 사전 등록 16-4)
             endgame-grid) python tools/backtest_endgame_grid.py ;;   # 남은 기간 선택지 전수 백테스트 (주문 없음)
             competition) python tools/backtest_competition.py ;;   # 대회 채점 기준 결합 백테스트 (주문 없음)
             boost) python tools/backtest_boost.py ;;   # 막판 수익 올리기 선택지 백테스트 (주문 없음)
