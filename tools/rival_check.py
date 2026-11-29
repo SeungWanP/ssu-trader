@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -45,6 +46,16 @@ def compare(rows: list, our_nick: str, rival_id: str, buffer_pct: float) -> dict
     return {"ok": True, "ahead": ahead, "diff_pct": round(diff, 3), "buffer_pct": buffer_pct,
             "our_ret": round(float(us["returnPct"]), 3), "rival_ret": round(float(rv["returnPct"]), 3),
             "our_rank": rank.get(us.get("id")), "rival_rank": rank.get(rival_id), "rival_nick": rv.get("nickname")}
+
+
+def floor_from_rank(rows: list, our_nick: str, rank: int, gap: float):
+    """우리를 뺀 나머지로 줄 세워 '우리가 그보다 위일 때 rank 등'인 사람 + gap. (손절선, 닉네임, 그 사람 수익률) 또는 None."""
+    try:
+        oth = sorted((r for r in rows if r.get("nickname") != our_nick), key=lambda r: -float(r.get("equityKrw") or 0))
+        r = oth[rank - 2]
+        return float(r["returnPct"]) + gap, r.get("nickname"), float(r["returnPct"])
+    except (IndexError, KeyError, TypeError, ValueError):
+        return None
 
 
 def force(reason: str) -> int:
@@ -87,16 +98,23 @@ def main() -> int:
     print(f"- {now:%m/%d %H:%M} 우리 {c['our_rank']}등 {c['our_ret']:+.2f}% · 교수님({c['rival_nick']}) {c['rival_rank']}등 "
           f"{c['rival_ret']:+.2f}% · 차이 {c['diff_pct']:+.2f}%p (기준 {c['buffer_pct']:+.1f}%p)")
     floor = lk.get("floor_pct")                    # 16-12: 20등 안전장치 — 우리 수익률이 이 선에 닿으면 전부 정리
+    why_floor = "20등 안전장치"
+    fr = os.environ.get("FLOOR_RANK")              # 11/30 04:02 주인 지시(대화): 손절선 = 22등 + 0.6%p (사전 등록 16-25)
+    if fr:
+        f2 = floor_from_rank(rows, risk["nickname"], int(fr), float(os.environ.get("FLOOR_GAP", "0.6")))
+        if f2 is not None:
+            floor, why_floor = f2[0], f"손절선(11/30 주인 지시) — {fr}등 {f2[1]} {f2[2]:+.2f}% + {os.environ.get('FLOOR_GAP', '0.6')}%p"
+            print(f"- 손절선 {floor:+.2f}% ({why_floor})")
     if floor is not None and c["our_ret"] <= float(floor):
         rec = {**c, "at": now.isoformat(timespec="seconds"), "forced": True,
-               "reason": f"20등 안전장치 — 수익률 {c['our_ret']:+.2f}% ≤ {float(floor):+.2f}% (사전 등록 16-12)"}
+               "reason": f"{why_floor} — 수익률 {c['our_ret']:+.2f}% ≤ {float(floor):+.2f}% (사전 등록 16-12·16-25)"}
         (ROOT / "state" / LOCK).write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
         with (ROOT / "journal" / "strategy_changes.jsonl").open("a", encoding="utf-8") as f:
             f.write(json.dumps({"ts": rec["at"], "type": "lockin", "by": "rule", "detail": rec}, ensure_ascii=False) + "\n")
         print(f"- 🛑 {rec['reason']} → 막바지 선물 전부 정리")
         try:
             import telegram_bot
-            telegram_bot.send(f"🛑 20등 안전장치: 수익률 {c['our_ret']:+.2f}% (기준 {float(floor):+.2f}%) → 선물 전부 정리합니다. 21등과의 차이를 지킵니다.")
+            telegram_bot.send(f"🛑 {why_floor}: 수익률 {c['our_ret']:+.2f}% (기준 {float(floor):+.2f}%) → 선물 전부 정리합니다.")
         except Exception as e:  # noqa: BLE001
             print(f"  (텔레그램 알림 실패: {type(e).__name__})")
         return 0
