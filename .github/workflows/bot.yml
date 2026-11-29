@@ -171,6 +171,7 @@ jobs:
             flip60k) python tools/flip60k.py ;;   # 16-18 (읽기만)
             peer-beta) python tools/peer_beta.py s28 s32 s16 ;;   # 다른 계좌 비트코인 민감도 (읽기만)
             rows-dump) python tools/rows_dump.py 해뇨띠 배스킨로빈슨 김장군 Stanley 이재용 ;;   # 순위표 줄 (읽기만)
+            dir-now) python tools/dir_now.py ;;   # 16-20 (읽기만)
             guard21) python tools/guard21.py ;;   # 16-19 (읽기만)
             entry-trigger) python tools/entry_trigger.py ;;   # 16-16 진입 시점 (읽기만)
             lev-size) python tools/lev_size.py ;;
