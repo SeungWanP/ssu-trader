@@ -203,7 +203,8 @@ def main() -> int:
                 continue
             our, pliq, orders, cost = r
             top, beat = rank_stats(our)
-            results.append(dict(when=label, name=name, N=N, L=L, top=top, beat=beat, med=np.median(our), worst=np.percentile(our, 1),
+            r22 = sorted(others, reverse=True)[20] if len(others) > 20 else -999
+            results.append(dict(when=label, name=name, N=N, L=L, top=top, beat=beat, med=np.median(our), worst=np.percentile(our, 1), b22=(our < r22).mean(),
                                 liq=pliq, orders=orders, cost=cost, stop=self_hit[-1] if self_hit else 0.0))
             self_hit.clear()
     df = pd.DataFrame(results)
@@ -212,12 +213,12 @@ def main() -> int:
         d = df[df.when == label]
         print(f"\n## {label} 들어가기 (마감까지 {'%d시간 반' % cases[label] if cases[label] else '30분'})")
         base = d[d.name.isin(["유지", "현금"])]
-        print("| 안 | 명목(총자산 배) | 배수 | 교수님 이기기 | 20등 안 | 중앙값 | 1% 최악 | 강제청산 | 손절 | 주문 수 |")
-        print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+        print("| 안 | 명목(총자산 배) | 배수 | 교수님 이기기 | 20등 안 | 22등 아래 | 중앙값 | 1% 최악 | 강제청산 | 손절 | 주문 수 |")
+        print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
         show = pd.concat([base, d[~d.name.isin(["유지", "현금"])].sort_values(["beat", "top"], ascending=False).groupby("name").head(int(os.environ.get("TOPN", "6")))])
         for _, x in show.iterrows():
             flag = " (한도 넘음)" if x.orders > LIMIT else ""
-            print(f"| {x['name']} | {x.N if x.N else '-'} | {x.L if x.L else '-'} | {x.beat:.0%} | {x.top:.0%} | {x.med:+.1f}% | {x.worst:+.1f}% | {x.liq:.0%} | {x.stop:.0%} | {x.orders}{flag} |")
+            print(f"| {x['name']} | {x.N if x.N else '-'} | {x.L if x.L else '-'} | {x.beat:.0%} | {x.top:.0%} | {x.b22:.0%} | {x.med:+.1f}% | {x.worst:+.1f}% | {x.liq:.0%} | {x.stop:.0%} | {x.orders}{flag} |")
         # 방향별 가장 좋은 것 (교수님 기준) + 같은 방향 배수별 최고
         for nm in ("숏", "롱"):
             dd = d[d.name == nm]
