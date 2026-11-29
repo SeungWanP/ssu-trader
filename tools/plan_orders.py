@@ -253,6 +253,9 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
             if tgt > cur * 1.03:
                 add_n = resize * (tgt - cur)
                 need = add_n / L * 1.003                                     # 늘리는 몫 증거금 (+수수료 여유)
+                if e.get("no_convert") and need > fut_usdt + spot_usdt:       # 11/30: 손실 정지 단계라 원화 환전 불가 → 있는 USDT 만큼만
+                    add_n = max(0.0, (fut_usdt + spot_usdt) * 0.995 / 1.003 * L)
+                    need = add_n / L * 1.003
                 if fut_usdt + 1e-9 < need:
                     move = math.ceil((need - fut_usdt) * 100) / 100
                     if move * 0.995 <= spot_usdt + 1e-9 < move:

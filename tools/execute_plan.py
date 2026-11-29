@@ -229,7 +229,7 @@ def main():
         say(f"- 다시 잡기: 증거금 {w_*100:.1f}% × {int(l_)}배 (설정 파일은 그대로, 이번 한 번)")
     if a.grow_to and st.get("endgame") and a.futures_only:
         w_, l_ = a.grow_to
-        st["endgame"].update(weight=w_, leverage=int(l_),
+        st["endgame"].update(weight=w_, leverage=int(l_), no_convert=True,
                              resize_note=(f"주인 지시(11/30 04:02, 대화): 숏 명목 {w_*l_:.1f}배(총자산) · {int(l_)}배수 — "
                                           "사전 등록 16-25 판정(교수님 12%·20등 39%·손절선 22등+0.6%p)") if w_ * l_ < 4 else
                              (f"주인 위임(11/30 04:30): 숏 명목 {w_*l_:.1f}배(총자산) · {int(l_)}배수, 손절선 끔 — "

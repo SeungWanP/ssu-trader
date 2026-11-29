@@ -126,8 +126,8 @@ jobs:
             endgame-reopen-200-sim) python tools/execute_plan.py --futures-only --reopen 0.20 10 --simulate ;;
             endgame-grow-300) python tools/execute_plan.py --futures-only --grow-to 0.30 10 ;;   # 11/30 주인 지시: 숏 명목 총자산 3배·10배수 (16-25)
             endgame-grow-300-sim) python tools/execute_plan.py --futures-only --grow-to 0.30 10 --simulate ;;
-            endgame-grow-600) python tools/execute_plan.py --futures-only --grow-to 0.58 10 ;;   # 11/30 04:30 주인 (환전이 손실 정지 단계라 막혀 있는 USDT 안: 6배→5.8배) 주인 발언 → 16-27 판정 숏 6배·10배수, 손절선 끔
-            endgame-grow-600-sim) python tools/execute_plan.py --futures-only --grow-to 0.58 10 --simulate ;;
+            endgame-grow-600) python tools/execute_plan.py --futures-only --grow-to 0.60 10 ;;   # 11/30 04:30 주인 (환전이 손실 정지 단계라 막혀 있는 USDT 안: 6배→5.8배) 주인 발언 → 16-27 판정 숏 6배·10배수, 손절선 끔
+            endgame-grow-600-sim) python tools/execute_plan.py --futures-only --grow-to 0.60 10 --simulate ;;
             endgame-guard21) python tools/execute_plan.py --futures-only --reduce-to 102.7 --reduce-note "21등 간격 지키기(11/29 주인 요청 '21등이랑 간격도 신경써'): 21등이 −11.5% → −9.3% 로 올라와 강제청산 때 21등 아래가 됨 → 숏 {frm:g} → {to:g} BTC 로 줄여 청산돼도 21등보다 1%p 위" ;;
             endgame-guard21-sim) python tools/execute_plan.py --futures-only --reduce-to 102.7 --simulate --reduce-note "21등 간격 지키기 시험" ;;
             endgame-resize-120) python tools/execute_plan.py --futures-only --resize 0.73 ;;   # 16-11: 명목 약 38% → 약 120% (설정 150% 까지의 73%)
