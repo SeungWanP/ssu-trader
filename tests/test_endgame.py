@@ -294,5 +294,15 @@ _pf = {"positions": [{"symbol": "BTCUSDT.P", "qty": 45.035, "leverage": 3}]}
 import plan_orders as _po  # noqa: E402
 check("fut_leverage: 포지션 배수 읽기", _po.fut_leverage(_pf, "BTCUSDT.P") == 3 and _po.fut_leverage({}, "BTCUSDT.P") is None)
 
+# 18. 11/29 --reopen: 지금 숏(25배)을 정리하고 새 크기·배수(10배)로 다시
+_e7 = autopilot.endgame_state({**EG, "force_side": "short", "weight": 0.15, "leverage": 10}, True, "approved", {"side": "short"}, crs)
+_s, _ = plan_endgame({**_e2, **{k: _e7[k] for k in ("active", "side", "weight", "leverage", "rule")}, "reopen": True, "reopen_note": "시험"},
+                     -142.344, 3.6e6, 0.0, 9.26e9, 59600, _k2, {**_r, "max_futures_leverage": 25}, False, None, None, 25)
+_cl = [x for x in _s if x.get("type") == "fut_order" and x["side"] == "buy"]
+_op = [x for x in _s if x.get("type") == "fut_order" and x["side"] == "sell"]
+check("reopen: 숏 142.344 되사기(25배) 후 새 숏(10배)", abs(sum(x["qty"] for x in _cl) - 142.344) < 2e-3 and all(x["leverage"] == 25 for x in _cl)
+      and _op and all(x["leverage"] == 10 for x in _op))
+check("reopen: 새 숏 명목 ≈ 150%", abs(sum(x["qty"] for x in _op) * 59600 * _k2 / 9.26e9 - 1.5) < 0.03)
+
 print(f"{ok} 통과 · {bad} 실패")
 sys.exit(1 if bad else 0)

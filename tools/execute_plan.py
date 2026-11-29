@@ -168,6 +168,8 @@ def main():
     ap.add_argument("--reduce-to", type=float, default=None,
                     help="막바지 선물을 이 수량(BTC)까지 줄임 (11/26 팀 결정, --futures-only 와 함께). 그 뒤 평소 실행은 수량 유지")
     ap.add_argument("--reduce-note", default=None, help="--reduce-to 주문 이유 ({frm}·{to} 사용 가능)")
+    ap.add_argument("--reopen", nargs=2, type=float, metavar=("WEIGHT", "LEVERAGE"), default=None,
+                    help="11/29 주인 지시(노트북 없음): 지금 선물을 정리하고 이 증거금 비중·배수로 다시 잡기 (설정 파일은 그대로, 이번 한 번)")
     ap.add_argument("--sell-kospi-all", action="store_true",
                     help="코스피 보유 전량 매도 (11/26 팀 결정 '코스피는 종가에 매도'). 다른 코스피 주문은 내지 않음")
     a = ap.parse_args()
@@ -218,6 +220,11 @@ def main():
         (STATE / "rules.json").write_text(json.dumps(fetch("/api/rules"), ensure_ascii=False, indent=1), encoding="utf-8")
     except Exception:  # noqa: BLE001
         pass
+    if a.reopen and st.get("endgame") and a.futures_only:
+        w_, l_ = a.reopen
+        st["endgame"].update(weight=w_, leverage=int(l_), reopen=True,
+                             reopen_note=f"주인 지시(11/29, 대화): 숏을 명목 {w_*l_*100:.0f}% · {int(l_)}배로 다시 잡기 — 교수님 3.46%p 뒤, 사전 등록 16-20(23:00 입력)")
+        say(f"- 다시 잡기: 증거금 {w_*100:.1f}% × {int(l_)}배 (설정 파일은 그대로, 이번 한 번)")
     if a.reduce_note and st.get("endgame"):
         st["endgame"]["reduce_note"] = a.reduce_note
     res = po.build(st, STATE / "portfolio.json", equity, futures, resize=a.resize if a.futures_only else None,

@@ -233,6 +233,9 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
         steps += orders("sell" if have > 0 else "buy", abs(pos_qty), why, pos_leverage)   # 줄이는 주문은 지금 포지션 배수로
         if not want:
             return steps, skip
+    elif have == want and want and e.get("reopen"):   # 11/29 주인 지시: 지금 포지션을 정리하고 새 크기·배수로 다시 잡기
+        steps += orders("sell" if have > 0 else "buy", abs(pos_qty),
+                        f"{e.get('reopen_note', '주인 지시 다시 잡기')} — 기존 {abs(pos_qty):g} BTC 정리", pos_leverage)
     elif have == want:
         if want and reduce_to is not None and abs(pos_qty) > reduce_to + 5e-4:   # 11/26 팀 결정: 3배로 늘린 몫만 청산
             cut = floor_step(abs(pos_qty) - reduce_to, 1e-3)
