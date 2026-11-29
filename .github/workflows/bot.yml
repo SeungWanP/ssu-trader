@@ -172,6 +172,7 @@ jobs:
             peer-beta) python tools/peer_beta.py s28 s32 s16 ;;   # 다른 계좌 비트코인 민감도 (읽기만)
             rows-dump) python tools/rows_dump.py 해뇨띠 배스킨로빈슨 김장군 Stanley 이재용 ;;   # 순위표 줄 (읽기만)
             dir-now) python tools/dir_now.py ;;   # 16-20 (읽기만)
+            dir-now-2300) P0=59695 GAP=0.0348 CUSH=0.0688 HH=25 python tools/dir_now.py ;;
             dir-now-2020) P0=58744 GAP=0.0175 CUSH=0.0583 HH=28 python tools/dir_now.py ;;   # 11/29 20:20 입력
             dir-now-live) python tools/rows_dump.py 배스킨로빈슨 김장군 해뇨띠 | grep -o '"nickname": "[^"]*", "equityKrw": [0-9.]*, "returnPct": [-0-9.]*' ; python tools/fut_now.py | grep 포지션 ;;
             guard21) python tools/guard21.py ;;   # 16-19 (읽기만)
