@@ -6,9 +6,11 @@ import datetime as dt
 import numpy as np
 import yfinance as yf
 
-P0, LIQK, Q0 = 58450.0, 60832.0, 142.344
+import os
+P0, LIQK, Q0 = float(os.environ.get("P0", "58450")), 60832.0, 142.344
 KRW, EQ = 1336.0, 95.0e8
-GAP, CUSH, BUF, C, IMP = 0.0109, 0.0422, 0.003, 0.001, 0.0003
+GAP, CUSH = float(os.environ.get("GAP", "0.0109")), float(os.environ.get("CUSH", "0.0422"))
+BUF, C, IMP = 0.003, 0.001, 0.0003
 TIERS = ((3e5, 0.004, 125), (8e5, 0.005, 100), (3e6, 0.0065, 75), (1.2e7, 0.010, 50), (7e7, 0.020, 25))
 N0 = Q0 * P0 * KRW / EQ
 
@@ -48,7 +50,8 @@ def main() -> int:
         print(f"- {mn}분 전 대비 {(last/float(m1.iloc[-1-mn])-1)*100:+.2f}%")
     print(f"- 지금 {last:,.0f} · 6시간 고저 {float(m1.max()):,.0f}/{float(m1.min()):,.0f} · 60분 평균 {float(m1.tail(60).mean()):,.0f} · 30분 기울기 {np.polyfit(range(30), m1.tail(30).values, 1)[0]:+.1f}/분\n")
     S = {}
-    for lab, df, H, step, filt in (("60일", m5, 28 * 12, 6, None), ("2년 급락", h1, 28, 1, crash)):
+    HH = int(os.environ.get("HH", "28"))
+    for lab, df, H, step, filt in (("60일", m5, HH * 12, 6, None), ("2년 급락", h1, HH, 1, crash)):
         c = df["Close"].squeeze().dropna()
         hh = df["High"].squeeze().reindex(c.index).values
         ll = df["Low"].squeeze().reindex(c.index).values
