@@ -173,6 +173,18 @@ def main():
     blocked = (e.proj / "journal" / "blocked.jsonl").read_text().splitlines()
     print(f"  (막힌 시도 {len(blocked)}건이 blocked.jsonl 에 기록됨)")
 
+    print("── 정지선 아래에서 숏 정리 (11/30)")
+    r = json.loads((e.proj / "risk.json").read_text())
+    r.update(allow_futures=True, max_futures_leverage=25)
+    (e.proj / "risk.json").write_text(json.dumps(r))
+    e.put("api_leaderboard", me_row(equity=89_000_000))
+    fo = {"symbol": "BTCUSDT.P", "side": "buy", "qty": 0.1, "marginMode": "isolated", "leverage": 10, "note": NOTE}
+    e.put("api_futures", {"positions": [{"symbol": "BTCUSDT.P", "qty": -1.0, "leverage": 10}]})
+    check("손실 11% 숏 정리(선물 매수) 통과", e.guard("futures_order", fo, token=True), 0)
+    check("숏보다 많이 사면(뒤집기) 차단", e.guard("futures_order", {**fo, "qty": 1.5}, token=True), 2, "정지선")
+    e.put("api_futures", {"positions": []})
+    check("포지션 없이 선물 매수 차단", e.guard("futures_order", {**fo, "qty": 0.11}, token=True), 2, "정지선")
+
     shutil.rmtree(e.dir)
     print(f"\n{PASS} 통과 · {FAIL} 실패")
     sys.exit(1 if FAIL else 0)

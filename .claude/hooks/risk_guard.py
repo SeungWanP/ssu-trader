@@ -205,7 +205,15 @@ def main():
                 msg += f" {ccy} 가 필요하면 먼저 환전 견적(dryRun)을 받고, 도착 시각을 계획에 넣으세요."
             deny(msg)
 
-    if buying and loss_pct >= RISK["halt_loss_pct"]:
+    reducing = False                                   # 11/30 시험에서 찾음: 숏 정리(선물 매수)를 새 매수로 보고 막음 → 정리는 허용
+    if buying and kind == "futures":
+        try:
+            fut = fetch("/api/futures", auth=True)
+            pq = sum(float(p.get("qty") or 0) for p in (fut.get("positions") or []) if p.get("symbol") == sym)
+            reducing = pq < 0 and qty <= abs(pq) + 1e-9
+        except Exception:  # noqa: BLE001
+            reducing = False                           # 모르면 정리로 보지 않음 (원래대로 막음)
+    if buying and not reducing and loss_pct >= RISK["halt_loss_pct"]:
         deny(f"손실 {loss_pct:.1f}% ≥ 정지선 {RISK['halt_loss_pct']}% — 매수 금지, 청산만 허용.")
     if notional > RISK["max_order_krw"]:
         deny(f"주문 금액 {notional:,.0f}원 > 1회 한도 {RISK['max_order_krw']:,.0f}원. 나눠서 주문하세요.")
