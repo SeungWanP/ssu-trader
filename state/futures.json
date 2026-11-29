@@ -2,7 +2,7 @@
  "wallets": {
   "BTC": 0,
   "ETH": 0,
-  "USDT": 16177.134108116285
+  "USDT": 3850160.588843494
  },
  "positions": [
   {
@@ -10,25 +10,25 @@
    "label": "BTC 무기한 (USD-M)",
    "kind": "usdm",
    "marginMode": "isolated",
-   "qty": -633.908,
+   "qty": -61.985,
    "entry": 60165.97835331502,
-   "mark": 59321.64174638,
+   "mark": 59495.19492754,
    "leverage": 10,
-   "isolatedMargin": 3813969.5005993275,
-   "unrealized": 535231.729828962,
-   "maintMargin": 620089.2655232851,
-   "liquidationPrice": 65089.027743174316,
+   "isolatedMargin": 372938.81682302133,
+   "unrealized": 41578.510646664734,
+   "maintMargin": 24878.09657583567,
+   "liquidationPrice": 65718.98159732437,
    "liquidationNote": null,
    "fundingPaid": 960.5844468662401,
-   "realized": 0,
+   "realized": 409952.9479039968,
    "asset": "USDT",
-   "notional": 37604463.276164256,
-   "marginBalance": 4349201.23042829,
-   "fundingRate": 9.596e-05,
+   "notional": 3687809.657583567,
+   "marginBalance": 414517.32746968605,
+   "fundingRate": 9.618e-05,
    "nextFunding": 1795996800000
   }
  ],
- "equityKrw": 5828842435.84649,
+ "equityKrw": 5694382831.913708,
  "events": [
   {
    "id": 1246,

@@ -279,14 +279,14 @@
     "lockin": {
       "ok": true,
       "ahead": true,
-      "diff_pct": 3.312,
+      "diff_pct": 1.978,
       "buffer_pct": 1.5,
-      "our_ret": -0.642,
+      "our_ret": -1.976,
       "rival_ret": -3.953,
-      "our_rank": 14,
+      "our_rank": 16,
       "rival_rank": 18,
       "rival_nick": "김장군",
-      "at": "2026-11-30T06:39:21+09:00",
+      "at": "2026-11-30T07:04:42+09:00",
       "rule": "사전 등록 16-4: 교수님보다 앞서면 막바지 선물 명목 0%"
     }
   },
