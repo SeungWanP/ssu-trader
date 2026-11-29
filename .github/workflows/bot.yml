@@ -80,7 +80,7 @@ jobs:
         run: pip install -q -r requirements-bot.txt
 
       - name: 시세 캐시
-        if: contains(fromJSON('["tick","tick-sim","autopilot","endgame","endgame-sim","endgame-resize-half","endgame-resize","endgame-resize-sim","rival-check","endgame-reduce-team","endgame-resize-120","endgame-resize-120-sim","endgame-guard21","endgame-guard21-sim","endgame-reopen-150","endgame-reopen-200","endgame-reopen-150-sim","endgame-reopen-200-sim","endgame-grow-300","endgame-grow-300-sim","endgame-grow-600","endgame-grow-600-sim","kospi-sell-all","kospi-sell-all-sim","endgame-close-all"]'), steps.m.outputs.mode)
+        if: contains(fromJSON('["tick","tick-sim","autopilot","endgame","endgame-sim","endgame-resize-half","endgame-resize","endgame-resize-sim","rival-check","endgame-reduce-team","endgame-resize-120","endgame-resize-120-sim","endgame-guard21","endgame-guard21-sim","endgame-reopen-150","endgame-reopen-200","endgame-reopen-150-sim","endgame-reopen-200-sim","endgame-grow-300","endgame-grow-300-sim","endgame-grow-600","endgame-grow-600-sim","endgame-lockclose-sim","kospi-sell-all","kospi-sell-all-sim","endgame-close-all"]'), steps.m.outputs.mode)
         uses: actions/cache@v4
         with:
           path: data
@@ -126,6 +126,7 @@ jobs:
             endgame-reopen-200-sim) python tools/execute_plan.py --futures-only --reopen 0.20 10 --simulate ;;
             endgame-grow-300) python tools/execute_plan.py --futures-only --grow-to 0.30 10 ;;   # 11/30 주인 지시: 숏 명목 총자산 3배·10배수 (16-25)
             endgame-grow-300-sim) python tools/execute_plan.py --futures-only --grow-to 0.30 10 --simulate ;;
+            endgame-lockclose-sim) python tools/rival_check.py --force "시험: 굳히기 정리가 한도 안에서 끝까지 나가는지" && python tools/execute_plan.py --futures-only --simulate; rm -f state/lockin.json; git checkout -- journal/strategy_changes.jsonl ;;   # 시험만 — 표시는 지우고 저장 안 함
             endgame-grow-600) python tools/execute_plan.py --futures-only --grow-to 0.60 10 ;;   # 11/30 04:30 주인 (환전이 손실 정지 단계라 막혀 있는 USDT 안: 6배→5.8배) 주인 발언 → 16-27 판정 숏 6배·10배수, 손절선 끔
             endgame-grow-600-sim) python tools/execute_plan.py --futures-only --grow-to 0.60 10 --simulate ;;
             endgame-guard21) python tools/execute_plan.py --futures-only --reduce-to 102.7 --reduce-note "21등 간격 지키기(11/29 주인 요청 '21등이랑 간격도 신경써'): 21등이 −11.5% → −9.3% 로 올라와 강제청산 때 21등 아래가 됨 → 숏 {frm:g} → {to:g} BTC 로 줄여 청산돼도 21등보다 1%p 위" ;;
