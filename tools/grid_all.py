@@ -135,6 +135,7 @@ def main() -> int:
         FLOOR = float(r22["returnPct"]) + float(os.environ.get("FLOOR_GAP", "0.6"))
         print(f"- 손절선: {os.environ['FLOOR_RANK']}등 {r22.get('nickname')} {float(r22['returnPct']):+.2f}% + {os.environ.get('FLOOR_GAP', '0.6')}%p = **{FLOOR:+.2f}%**\n")
     self_hit: list = []
+    lock_hit: list = []
     cv = c1.values
     hv, lv = h1.reindex(c1.index).values, l1.reindex(c1.index).values
     others = np.array(others)
@@ -162,6 +163,7 @@ def main() -> int:
         tot = (1 + pr) * (1 + orr) - 1
         mx = np.maximum(pmax, (1 + pr) * (1 + omx) - 1)
         mn = np.minimum(pmin, (1 + pr) * (1 + omn) - 1)
+        pmin_g, pmax_g = pmin, pmax
         hun_f = HUN0 + HB * 100 * tot
         prof_f = PROF0 + PB * 100 * nd
 
@@ -192,6 +194,17 @@ def main() -> int:
             pnl = side * nn * 100 * tot / 100
             pnl = np.where(liq, -M, pnl)
             our = OUR - cost + pnl
+            lock_max = os.environ.get("LOCK_MAXORD")
+            if lock_max is not None and orders + int(np.ceil(nn)) <= int(lock_max):
+                gain = side * nn                                   # 비트코인 1(=100%) 당 %p
+                a = (PROF0 + 0.6 - (OUR - cost)) / nn             # 이만큼 유리하게 가면 교수님 +0.6%p
+                fav = -mn if side < 0 else mx
+                pre_fav = (-pmin_g if side < 0 else pmax_g)
+                hitl = (pre_fav >= a) & ~liq                         # 개장 전(교수님 멈춤) 경로에서 닿으면 굳힘
+                our = np.where(hitl, PROF0 + 0.6 - nn * FEE, our)
+                orders = orders + int(np.ceil(nn))
+                lock_hit.append(hitl.mean())
+                _ = (gain, fav)
             if FLOOR is not None:
                 stop_at = (OUR - cost - FLOOR) / nn            # 이만큼 역행하면 손절선
                 hit = (adverse >= stop_at) & ~(liq & (dist < stop_at))
@@ -222,8 +235,9 @@ def main() -> int:
             top, beat = rank_stats(our)
             r22 = sorted(others, reverse=True)[20] if len(others) > 20 else -999
             results.append(dict(when=label, name=name, N=N, L=L, top=top, beat=beat, med=np.median(our), worst=np.percentile(our, 1), mean=our.mean(), b22=(our < r22).mean(),
-                                liq=pliq, orders=orders, cost=cost, stop=self_hit[-1] if self_hit else 0.0))
+                                liq=pliq, orders=orders, cost=cost, stop=self_hit[-1] if self_hit else (lock_hit[-1] if lock_hit else 0.0)))
             self_hit.clear()
+            lock_hit.clear()
     df = pd.DataFrame(results)
     df.to_csv("/tmp/grid_all.csv", index=False)
     for label in cases:
