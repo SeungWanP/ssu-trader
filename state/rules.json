@@ -146,7 +146,7 @@
    "USD/USDT": 15
   },
   "settlementEnabled": true,
-  "quotedAt": 1795911096689,
+  "quotedAt": 1795916590216,
   "settlementNote": "KRW↔USD는 1분 뒤 도착합니다 (2026-10-20부터 — 예전 T+1 영업일 규칙은 꺼짐). KRW↔USDT는 두 다리를 차례로 타서 약 2분입니다. USD↔USDT는 1분입니다 — 온체인 컨펌 시간입니다. 트론 (TRC-20) 19컨펌 x 3초 = 57초. 운송 중인 돈은 쓸 수 없지만 평가액에는 도착할 통화 기준으로 반영되므로, 그 사이 환율이 움직이면 그대로 손익이 됩니다. 아래 시간은 지금 환전했을 때 기준입니다 (요일에 따라 달라집니다).",
   "pairs": [
    {
@@ -154,21 +154,21 @@
     "to": "USD",
     "spreadBps": 90,
     "settleMs": 60000,
-    "settlesAt": 1795911156689
+    "settlesAt": 1795916650216
    },
    {
     "from": "USD",
     "to": "USDT",
     "spreadBps": 15,
     "settleMs": 60000,
-    "settlesAt": 1795911156689
+    "settlesAt": 1795916650216
    },
    {
     "from": "KRW",
     "to": "USDT",
     "spreadBps": 105,
     "settleMs": 120000,
-    "settlesAt": 1795911216689
+    "settlesAt": 1795916710216
    }
   ],
   "sourced": [
@@ -241,51 +241,51 @@
   "marks": [
    {
     "symbol": "BTCUSDT.P",
-    "mark": 59301.96503623,
-    "index_price": 59333.31173913,
-    "funding_rate": 5.812e-05,
+    "mark": 59187.81045727,
+    "index_price": 59210.95456522,
+    "funding_rate": 5.314e-05,
     "next_funding": 1795939200000,
-    "ts": 1795911095651
+    "ts": 1795916586194
    },
    {
     "symbol": "SOLUSDT.P",
-    "mark": 70.41406673,
-    "index_price": 70.44275415,
-    "funding_rate": 8.205e-05,
+    "mark": 70.32,
+    "index_price": 70.35486603,
+    "funding_rate": 7.577e-05,
     "next_funding": 1795939200000,
-    "ts": 1795911095651
+    "ts": 1795916586194
    },
    {
     "symbol": "XRPUSDT.P",
-    "mark": 0.9395,
-    "index_price": 0.93989591,
-    "funding_rate": 3.601e-05,
+    "mark": 0.9371,
+    "index_price": 0.93757166,
+    "funding_rate": 3.152e-05,
     "next_funding": 1795939200000,
-    "ts": 1795911095651
+    "ts": 1795916586194
    },
    {
     "symbol": "ETHUSDT.P",
-    "mark": 1645.6960155,
-    "index_price": 1646.51162791,
-    "funding_rate": 7.658e-05,
+    "mark": 1639.83006014,
+    "index_price": 1640.26302326,
+    "funding_rate": 6.858e-05,
     "next_funding": 1795939200000,
-    "ts": 1795911095651
+    "ts": 1795916586194
    },
    {
     "symbol": "BTCUSD_PERP",
-    "mark": 59256.1,
-    "index_price": 59276.08961912,
-    "funding_rate": 3.367e-05,
+    "mark": 59127.06906692,
+    "index_price": 59153.34819595,
+    "funding_rate": 3.968e-05,
     "next_funding": 1795939200000,
-    "ts": 1795911090654
+    "ts": 1795916586720
    },
    {
     "symbol": "ETHUSD_PERP",
-    "mark": 1644.07,
-    "index_price": 1644.8746501,
-    "funding_rate": 4.352e-05,
+    "mark": 1638.14753865,
+    "index_price": 1638.9556692,
+    "funding_rate": 2.885e-05,
     "next_funding": 1795939200000,
-    "ts": 1795911090654
+    "ts": 1795916586720
    }
   ]
  },
@@ -300,24 +300,24 @@
    "pair": "USD/KRW",
    "rate": 1336.6,
    "source": "kis",
-   "ts": 1795911078725,
+   "ts": 1795916538846,
    "stale": false
   },
   "usdtusd": {
    "pair": "USDT/USD",
-   "rate": 0.999135,
+   "rate": 0.999125,
    "source": "kraken",
-   "ts": 1795911083791,
+   "ts": 1795916574732,
    "stale": false
   },
-  "krwPerUsdt": 1335.4438409999998,
+  "krwPerUsdt": 1335.430475,
   "upbit": {
    "pair": "USDT/KRW@upbit",
    "rate": 1359,
    "source": "upbit",
-   "ts": 1795911087264,
+   "ts": 1795916577741,
    "stale": false,
-   "premiumPct": 1.763919850224549
+   "premiumPct": 1.76493838063716
   }
  },
  "teamFields": "get_history(및 /api/me)의 모든 기록 행에 actor {nickname, studentNo}(그 주문을 낸 사람)와 isTeamAccount가 붙고, get_portfolio(/api/me)에는 isTeamAccount와 teammates [{nickname, studentNo, isLeader, isMe}]가 붙습니다 (단독 계좌는 false·[]). 주문자 기록(11/11) 이전의 팀 계좌 행은 actor 값이 null입니다."
