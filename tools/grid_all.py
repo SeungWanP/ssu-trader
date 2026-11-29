@@ -235,7 +235,7 @@ def main() -> int:
         show = pd.concat([base, d[~d.name.isin(["유지", "현금"])].sort_values(["beat", "top"], ascending=False).groupby("name").head(int(os.environ.get("TOPN", "6")))])
         for _, x in show.iterrows():
             flag = " (한도 넘음)" if x.orders > LIMIT else ""
-            print(f"| {x['name']} | {x.N if x.N else '-'} | {x.L if x.L else '-'} | {x.beat:.0%} | {x.top:.0%} | {x.b22:.0%} | {x.mean:+.1f}% | {x.med:+.1f}% | {x.worst:+.1f}% | {x.liq:.0%} | {x.stop:.0%} | {x.orders}{flag} |")
+            print(f"| {x['name']} | {x.N if x.N else '-'} | {x.L if x.L else '-'} | {x.beat:.0%} | {x.top:.0%} | {x.b22:.0%} | {x["mean"]:+.1f}% | {x.med:+.1f}% | {x.worst:+.1f}% | {x.liq:.0%} | {x.stop:.0%} | {x.orders}{flag} |")
         # 방향별 가장 좋은 것 (교수님 기준) + 같은 방향 배수별 최고
         for nm in ("숏", "롱"):
             dd = d[d.name == nm]
