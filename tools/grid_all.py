@@ -197,11 +197,12 @@ def main() -> int:
             lock_max = os.environ.get("LOCK_MAXORD")
             if lock_max is not None and orders + int(np.ceil(nn)) <= int(lock_max):
                 gain = side * nn                                   # 비트코인 1(=100%) 당 %p
-                a = (PROF0 + 0.6 - (OUR - cost)) / nn             # 이만큼 유리하게 가면 교수님 +0.6%p
+                buf = float(os.environ.get("LOCK_BUF", "0.6"))
+                a = (PROF0 + buf - (OUR - cost)) / nn             # 이만큼 유리하게 가면 교수님 +buf %p
                 fav = -mn if side < 0 else mx
                 pre_fav = (-pmin_g if side < 0 else pmax_g)
                 hitl = (pre_fav >= a) & ~liq                         # 개장 전(교수님 멈춤) 경로에서 닿으면 굳힘
-                our = np.where(hitl, PROF0 + 0.6 - nn * FEE, our)
+                our = np.where(hitl, PROF0 + buf - nn * FEE, our)
                 orders = orders + int(np.ceil(nn))
                 lock_hit.append(hitl.mean())
                 _ = (gain, fav)

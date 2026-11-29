@@ -190,6 +190,7 @@ jobs:
             grid-ret-floor) FLOOR_RANK=22 FLOOR_GAP=0.6 COND_H=6 JUDGE_MEAN=1 NS=1,2,3,4,6,8,10,12 LS=5,10,15,20,25 ORDER_LIMIT=100000 TOPN=5 python tools/grid_all.py ;;
             grid-lock) LOCK_MAXORD=313 COND_H=6 JUDGE_MEAN=1 NS=3,3.2,4,6 LS=10 SIDES=-1 ORDER_LIMIT=313 TOPN=6 python tools/grid_all.py ;;
             grid-lock2) LOCK_MAXORD=1500 COND_H=6 JUDGE_MEAN=1 NS=6,7,8,9,9.5 LS=10 SIDES=-1 ORDER_LIMIT=1500 TOPN=6 python tools/grid_all.py ;;
+            grid-buf) for B in 0.6 0.8 1.0 1.5 2.0 3.0; do echo "### 굳히기 기준 +$B%p"; LOCK_BUF=$B LOCK_MAXORD=1500 COND_H=6 NS=99 LS=10 SIDES=-1 ORDER_LIMIT=1500 python tools/grid_all.py | grep -E "^\| 유지" | head -1; done; echo "### 굳히기 없음"; COND_H=6 NS=99 LS=10 SIDES=-1 python tools/grid_all.py | grep -E "^\| 유지" | head -1 ;;
             grid-nofloor) NS=3 LS=10 SIDES=-1 ORDER_LIMIT=400 python tools/grid_all.py ;;
             grid-floor) FLOOR_RANK=22 FLOOR_GAP=0.6 NS=3 LS=10 SIDES=-1 ORDER_LIMIT=395 TOPN=8 python tools/grid_all.py ;;
             hun-now) python tools/hun_now.py ;;
