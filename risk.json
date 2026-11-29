@@ -7,7 +7,7 @@
   "halt_loss_pct": 8,
   "max_order_krw": 100000000,
   "max_order_pct_of_equity": 15,
-  "max_orders_per_day": 400,
+  "max_orders_per_day": 1500,
   "max_convert_krw": 500000000,
   "allow_futures": true,
   "max_futures_leverage": 25,
