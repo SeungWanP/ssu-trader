@@ -20,6 +20,11 @@ HB, PB = 2.9, 0.73
 FEE = 0.0010                     # 수수료 5 + 슬리피지 2 + 금액충격 3 bp
 CONV = 0.0105
 SIMS = 20000
+FLOOR = None
+NS = [float(x) for x in os.environ.get("NS", "1,2,3,4,6,8,10,12,16").split(",")]
+LS = [float(x) for x in os.environ.get("LS", "2,3,5,10,15,20,25,50").split(",")]
+SIDES = [int(x) for x in os.environ.get("SIDES", "-1,1").split(",")]
+LIMIT = int(os.environ.get("ORDER_LIMIT", "380"))
 # 바이낸스 BTCUSDT 티어 (명목 USDT 상한, 유지증거금률, 최대 배수)
 TIERS = [(3e5, .004, 125), (8e5, .005, 100), (3e6, .0065, 75), (1.2e7, .01, 50), (7e7, .02, 25), (1e8, .025, 20),
          (2.3e8, .05, 10), (4.8e8, .10, 5), (6e8, .125, 4), (8e8, .15, 3), (1.2e9, .25, 2), (1e12, .5, 1)]
@@ -116,6 +121,13 @@ def main() -> int:
     cases = {"지금": max(0, round((t_open - now).total_seconds() / 3600)), "22:30": 1, "23:30": 0}
     print(f"- 표본: 개장 30분 {len(op)}일 · 1시간 봉 {len(c1)}개 · 시뮬레이션 {SIMS:,}번\n")
 
+    global FLOOR
+    if os.environ.get("FLOOR_RANK"):
+        srt = sorted(rows, key=lambda r: -float(r.get("equityKrw") or 0))
+        r22 = srt[int(os.environ["FLOOR_RANK"]) - 1]
+        FLOOR = float(r22["returnPct"]) + float(os.environ.get("FLOOR_GAP", "0.6"))
+        print(f"- 손절선: {os.environ['FLOOR_RANK']}등 {r22.get('nickname')} {float(r22['returnPct']):+.2f}% + {os.environ.get('FLOOR_GAP', '0.6')}%p = **{FLOOR:+.2f}%**\n")
+    self_hit: list = []
     cv = c1.values
     hv, lv = h1.reindex(c1.index).values, l1.reindex(c1.index).values
     others = np.array(others)
@@ -163,6 +175,13 @@ def main() -> int:
             pnl = side * nn * 100 * tot / 100
             pnl = np.where(liq, -M, pnl)
             our = OUR - cost + pnl
+            if FLOOR is not None:
+                stop_at = (OUR - cost - FLOOR) / nn            # 이만큼 역행하면 손절선
+                hit = (adverse >= stop_at) & ~(liq & (dist < stop_at))
+                our = np.where(hit, FLOOR - nn * 0.002 - nn * FEE, our)
+                liq = liq & ~hit
+                orders = orders + int(np.ceil(nn))
+                self_hit.append(hit.mean())
             return our, liq.mean(), orders, cost
 
         def rank_stats(our):
@@ -173,9 +192,9 @@ def main() -> int:
             return (above <= 19).mean(), (our > prof_f).mean()
 
         combos = [("유지", 0, 0, True)] + [("현금", 0, 0, False)]
-        for side in (-1, 1):
-            for N in (1, 2, 3, 4, 6, 8, 10, 12, 16):
-                for L in (2, 3, 5, 10, 15, 20, 25, 50):
+        for side in SIDES:
+            for N in NS:
+                for L in LS:
                     combos.append(("숏" if side < 0 else "롱", N, L, False))
         for name, N, L, keep in combos:
             side = {"숏": -1, "롱": 1, "현금": 0, "유지": side0}[name]
@@ -185,19 +204,20 @@ def main() -> int:
             our, pliq, orders, cost = r
             top, beat = rank_stats(our)
             results.append(dict(when=label, name=name, N=N, L=L, top=top, beat=beat, med=np.median(our), worst=np.percentile(our, 1),
-                                liq=pliq, orders=orders, cost=cost))
+                                liq=pliq, orders=orders, cost=cost, stop=self_hit[-1] if self_hit else 0.0))
+            self_hit.clear()
     df = pd.DataFrame(results)
     df.to_csv("/tmp/grid_all.csv", index=False)
     for label in cases:
         d = df[df.when == label]
         print(f"\n## {label} 들어가기 (마감까지 {'%d시간 반' % cases[label] if cases[label] else '30분'})")
         base = d[d.name.isin(["유지", "현금"])]
-        print("| 안 | 명목(총자산 배) | 배수 | 교수님 이기기 | 20등 안 | 중앙값 | 1% 최악 | 강제청산 | 주문 수 |")
-        print("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
-        show = pd.concat([base, d[~d.name.isin(["유지", "현금"])].sort_values(["beat", "top"], ascending=False).groupby("name").head(6)])
+        print("| 안 | 명목(총자산 배) | 배수 | 교수님 이기기 | 20등 안 | 중앙값 | 1% 최악 | 강제청산 | 손절 | 주문 수 |")
+        print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+        show = pd.concat([base, d[~d.name.isin(["유지", "현금"])].sort_values(["beat", "top"], ascending=False).groupby("name").head(int(os.environ.get("TOPN", "6")))])
         for _, x in show.iterrows():
-            flag = " (한도 넘음)" if x.orders > 380 else ""
-            print(f"| {x['name']} | {x.N if x.N else '-'} | {x.L if x.L else '-'} | {x.beat:.0%} | {x.top:.0%} | {x.med:+.1f}% | {x.worst:+.1f}% | {x.liq:.0%} | {x.orders}{flag} |")
+            flag = " (한도 넘음)" if x.orders > LIMIT else ""
+            print(f"| {x['name']} | {x.N if x.N else '-'} | {x.L if x.L else '-'} | {x.beat:.0%} | {x.top:.0%} | {x.med:+.1f}% | {x.worst:+.1f}% | {x.liq:.0%} | {x.stop:.0%} | {x.orders}{flag} |")
         # 방향별 가장 좋은 것 (교수님 기준) + 같은 방향 배수별 최고
         for nm in ("숏", "롱"):
             dd = d[d.name == nm]
@@ -208,7 +228,7 @@ def main() -> int:
                 print("|---:|" + "---:|" * len(piv.columns))
                 for n, rr in piv.iterrows():
                     print(f"| {n}배 | " + " | ".join("" if np.isnan(v) else f"{v:.0%}" for v in rr.values) + " |")
-    ok = df[df.orders <= 380]
+    ok = df[df.orders <= LIMIT]
     bmax = ok.beat.max()
     cand = ok[ok.beat >= bmax - 0.01]
     cand = cand[cand.top >= cand.top.max() - 1e-9].sort_values("worst", ascending=False)
