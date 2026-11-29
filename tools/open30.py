@@ -7,6 +7,8 @@ import yfinance as yf
 
 OUR, HUN, PROF, HB, PB, CC = -10.34, -9.36, -3.95, 2.9, 0.73, 0.0013
 N0 = 1.85
+import os  # noqa: E402
+PRE = int(os.environ.get("PRE_MIN", "0"))            # 16-23b: 개장 몇 분 전부터 들고 갈지
 
 
 def main() -> int:
@@ -26,13 +28,14 @@ def main() -> int:
         bs = bc[(bc.index >= ix[0]) & (bc.index <= ix[5] + pd.Timedelta(minutes=5))]
         if len(bs) < 5:
             continue
-        b0 = float(bc[bc.index <= ix[0]].iloc[-1]) if (bc.index <= ix[0]).any() else float(bs.iloc[0])
+        t_in = ix[0] - pd.Timedelta(minutes=PRE)
+        b0 = float(bc[bc.index <= t_in].iloc[-1]) if (bc.index <= t_in).any() else float(bs.iloc[0])
         br = float(bs.iloc[-1]) / b0 - 1
         bmax = float(bh.reindex(bs.index).max()) / b0 - 1
         rows.append((day, nd, br, bmax))
         _ = t0
     df = pd.DataFrame(rows, columns=["d", "nd", "br", "bmax"])
-    print(f"# 사전 등록 16-23 — 미국 개장 30분 {len(df)}일 ({df.d.min()}~{df.d.max()})\n")
+    print(f"# 사전 등록 16-23{'b' if PRE else ''} — 개장 {PRE}분 전부터 · 미국 개장 30분 {len(df)}일 ({df.d.min()}~{df.d.max()})\n")
     print(f"- 30분 변동: 나스닥100 {df.nd.std()*100:.2f}% · 비트코인 {df.br.std()*100:.2f}% · 상관 {np.corrcoef(df.nd, df.br)[0,1]:.2f}\n")
     print("| 숏 명목 | 20등 되찾기 | 교수님 이기기 | 우리 30분 뒤 중앙값 | 최악 |")
     print("|---:|---:|---:|---:|---:|")
