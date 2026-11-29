@@ -52,7 +52,7 @@ def live():
 
 
 def asym(rows, curves, bt, ids):
-    print("\n## 오를 때 vs 내릴 때 (최근 48시간, 1시간 단위, 총자산 변화 %p ÷ 비트코인 %)")
+    print("\n## 오를 때 vs 내릴 때 (11/29 23:40 이후 포지션 그대로인 구간, 1시간 단위, 총자산 변화 %p ÷ 비트코인 %)")
     for pid, label in ids:
         cur = curves.get(pid) if isinstance(curves, dict) else None
         if not cur:
@@ -62,7 +62,8 @@ def asym(rows, curves, bt, ids):
         s = pd.Series([v for _, v in pts], index=pd.to_datetime([t for t, _ in pts], unit="ms", utc=True)).sort_index()
         s = s[~s.index.duplicated()]
         j = pd.concat([s.rename("e"), bt.rename("b")], axis=1).sort_index().ffill().dropna()
-        j = j[j.index >= s.index[-1] - pd.Timedelta(hours=40)]
+        since = pd.Timestamp(os.environ.get("ASYM_SINCE", "2026-11-29T23:40:00+09:00")).tz_convert("UTC")
+        j = j[j.index >= since]                        # 포지션이 그대로인 구간만 (11/29 23:35 10배 다시 잡은 뒤)
         h = j.resample("1h").last().dropna()
         r = pd.DataFrame({"e": h.e.diff() / 1e8, "b": h.b.pct_change() * 100}).dropna()
         up, dn = r[r.b > 0], r[r.b < 0]
@@ -72,7 +73,7 @@ def asym(rows, curves, bt, ids):
         eu, ed = r.e[r.e > 0], r.e[r.e < 0]
         print(f"- {label}: 전체 {ball:+.2f} · 비트코인 오른 시간 {bu:+.2f} ({len(up)}h) · 내린 시간 {bd:+.2f} ({len(dn)}h) · "
               f"총자산 오른 시간 평균 {eu.mean() if len(eu) else 0:+.3f}%p ({len(eu)}h) · 내린 시간 평균 {ed.mean() if len(ed) else 0:+.3f}%p ({len(ed)}h) · "
-              f"40시간 합 {r.e.sum():+.2f}%p · 같은 기간 비트코인 {(h.b.iloc[-1]/h.b.iloc[0]-1)*100:+.2f}%")
+              f"구간 합 {r.e.sum():+.2f}%p · 같은 기간 비트코인 {(h.b.iloc[-1]/h.b.iloc[0]-1)*100:+.2f}%")
 
 
 def main() -> int:
@@ -81,7 +82,8 @@ def main() -> int:
     E = 100 + OUR                                        # 총자산 %p (100억 = 100)
     P0 = float(pos.get("mark") or pos.get("entry")) if pos else 60000.0
     q = float(pos.get("qty") or 0) if pos else 0.0
-    side0 = -1 if pos and str(pos.get("side", "")).lower() in ("short", "sell") else (1 if pos else 0)
+    side0 = 0 if not q else (-1 if (q < 0 or str(pos.get("side", "")).lower() in ("short", "sell")) else 1)
+    q = abs(q)
     n0 = q * P0 * krw / 1e8                              # 지금 명목 %p
     m0 = float(pos.get("isolatedMargin") or 0) * krw / 1e8 if pos else 0.0
     now = dt.datetime.now(KST)
@@ -227,14 +229,14 @@ def main() -> int:
         if isinstance(curves, list):
             curves = {s.get("id"): (s.get("points") or s.get("curve") or s.get("data")) for s in curves}
         bt = yf.download("BTC-USD", period="5d", interval="5m", auto_adjust=False, progress=False)["Close"].squeeze().dropna()
-        key = os.environ.get("ASYM_NICK", "지우")
+        key = os.environ.get("ASYM_NICK", "지우,프로틴,protein,Protein,jiwoo")
         ids = [(us.get("id"), "우리"), ("s43", "HUN")]
         for r in rows:
             nk = str(r.get("nickname") or "")
             if any(k and k in nk for k in key.split(",")):
                 ids.append((r.get("id"), f"{nk}({r.get('id')}, {float(r['returnPct']):+.2f}%)"))
         print("\n- 순위표 닉네임:", " · ".join(f"{i}. {r.get('nickname')} {float(r['returnPct']):+.2f}%"
-                                         for i, r in enumerate(sorted(rows, key=lambda r: -float(r.get('equityKrw') or 0))[14:26], 15)))
+                                         for i, r in enumerate(sorted(rows, key=lambda r: -float(r.get("equityKrw") or 0)), 1)))
         asym(rows, curves, bt, ids)
     except Exception as e:  # noqa: BLE001
         print(f"- 오를 때/내릴 때 비교 실패: {type(e).__name__} {e}")

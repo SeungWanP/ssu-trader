@@ -182,7 +182,6 @@ jobs:
             open30) python tools/open30.py ;;
             open30-pre60) PRE_MIN=60 python tools/open30.py ;;
             grid-all) python tools/grid_all.py ;;
-            grid-all) python tools/grid_all.py ;;   # 16-23 (읽기만)
             hun-now) python tools/hun_now.py ;;
             hun-now-0335) P0=60561 OUR=-10.34 HUN=-9.36 HH=20 python tools/hun_now.py ;;   # 16-22 (읽기만)
             floor-now) python tools/floor_now.py ;;   # 16-21 (읽기만)
