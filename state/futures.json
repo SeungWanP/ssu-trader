@@ -2,7 +2,7 @@
  "wallets": {
   "BTC": 0,
   "ETH": 0,
-  "USDT": 3613709.7207112173
+  "USDT": 2468601.3782726256
  },
  "positions": [
   {
@@ -10,26 +10,45 @@
    "label": "BTC 무기한 (USD-M)",
    "kind": "usdm",
    "marginMode": "isolated",
-   "qty": -142.344,
-   "entry": 58995.91664973723,
-   "mark": 59634.6,
-   "leverage": 25,
-   "isolatedMargin": 335908.5903836079,
-   "unrealized": -90912.7428098038,
-   "maintMargin": 72886.275024,
-   "liquidationPrice": 60831.73874400076,
+   "qty": -230.084,
+   "entry": 59706.29735563653,
+   "mark": 60657.4574063,
+   "leverage": 10,
+   "isolatedMargin": 1373746.3720774292,
+   "unrealized": -218846.70909685246,
+   "maintMargin": 147126.20859742258,
+   "liquidationPrice": 64951.59863546725,
    "liquidationNote": null,
-   "fundingPaid": 1124.356041648594,
+   "fundingPaid": 960.5844468662401,
    "realized": 0,
    "asset": "USDT",
-   "notional": 8488627.5024,
-   "marginBalance": 244995.8475738041,
-   "fundingRate": 6.185e-05,
-   "nextFunding": 1795968000000
+   "notional": 13956310.429871129,
+   "marginBalance": 1154899.6629805767,
+   "fundingRate": 7.674e-05,
+   "nextFunding": 1795996800000
   }
  ],
- "equityKrw": 5152878283.564134,
+ "equityKrw": 4838255672.674914,
  "events": [
+  {
+   "id": 1246,
+   "student_id": "s32",
+   "symbol": "BTCUSDT.P",
+   "kind": "funding",
+   "margin_mode": "isolated",
+   "qty": -230.084,
+   "entry_price": null,
+   "mark": 59976,
+   "margin_balance": null,
+   "maint_margin": null,
+   "bracket": null,
+   "amount": 960.5844468662401,
+   "asset": "USDT",
+   "note": "펀딩비율 0.0070% · 수취",
+   "ts": 1795968018266,
+   "actor_id": null,
+   "actor_label": null
+  },
   {
    "id": 1237,
    "student_id": "s32",
@@ -578,25 +597,6 @@
    "asset": "USDT",
    "note": "펀딩비율 0.0026% · 지급",
    "ts": 1795190445403,
-   "actor_id": null,
-   "actor_label": null
-  },
-  {
-   "id": 920,
-   "student_id": "s32",
-   "symbol": "BTCUSDT.P",
-   "kind": "funding",
-   "margin_mode": "isolated",
-   "qty": 45.035,
-   "entry_price": null,
-   "mark": 61814.3881087,
-   "margin_balance": null,
-   "maint_margin": null,
-   "bracket": null,
-   "amount": -19.653705437435647,
-   "asset": "USDT",
-   "note": "펀딩비율 0.0007% · 지급",
-   "ts": 1795161644466,
    "actor_id": null,
    "actor_label": null
   }
