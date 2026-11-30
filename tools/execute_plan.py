@@ -461,6 +461,8 @@ def futures_only_state(today: str) -> dict | None:
         closes = btc_sleeve.load()
     import rival_check                      # 11/26 주인 결정: 교수님을 앞서면 선물 정리, 다시 안 들어감 (사전 등록 16-4)
     lk = rival_check.locked(ROOT)   # 교수님 추월(설정 lockin) 또는 주인 지시(--force) 로 만든 표시
+    if OVERRIDE:                    # --enter 실행: 아침 정리 표시는 보관(실전) 또는 무시(시험)
+        lk = None
     e = autopilot.endgame_state(eg, active and not lk, appr, prev, closes)
     ov = OVERRIDE or load_override()
     if ov and not lk:                       # 11/30 14:52 주인 위임: 공식 기준(10등 안)으로 다시 들어간 방향·크기 (사전 등록 16-32)
