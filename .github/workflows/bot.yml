@@ -215,6 +215,8 @@ jobs:
             dir-size) python tools/dir_size.py ;;   # 16-13 (읽기만)
             btc-now) python tools/btc_now.py ;;   # 지금 비트코인 흐름 (읽기만)
             nq-check) python tools/nq_check.py ;;
+            hist-dump) python tools/hist_dump.py ;;
+            hist-backfill) python tools/hist_dump.py --write ;;
             prof-gap) python tools/prof_gap.py ;;   # 16-31 (읽기만)   # 나스닥 선물·비트코인 지금 (읽기만)
             rival-fills) python tools/rival_fills.py ;;   # 교수님 체결 (공개 피드, 읽기만)
             rev-whatif) python tools/rev_whatif.py ;;   # 판 역추세를 들고 있었다면 (읽기만)
