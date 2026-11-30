@@ -197,6 +197,7 @@ jobs:
             grid-lock2) LOCK_MAXORD=1500 COND_H=6 JUDGE_MEAN=1 NS=6,7,8,9,9.5 LS=10 SIDES=-1 ORDER_LIMIT=1500 TOPN=6 python tools/grid_all.py ;;
             grid-buf) for B in 0.6 0.8 1.0 1.5 2.0 3.0; do echo "### 굳히기 기준 +$B%p"; LOCK_BUF=$B LOCK_MAXORD=1500 COND_H=6 NS=99 LS=10 SIDES=-1 ORDER_LIMIT=1500 python tools/grid_all.py | grep -E "^\| 유지" | head -1; done; echo "### 굳히기 없음"; COND_H=6 NS=99 LS=10 SIDES=-1 python tools/grid_all.py | grep -E "^\| 유지" | head -1 ;;
             grid-top10) for B in none 0.5 1.0; do echo "### 10등 자리 정리 기준: $B"; if [ "$B" = none ]; then X=""; else X="LOCK_RANK=10 LOCK_BUF=$B LOCK_MAXORD=600 LOCK_DRIFT=0.0015"; fi; env $X TOPK=10 COND_H=6 JUDGE_MEAN=1 NS=1,1.5,2,2.5,3 LS=10 ORDER_LIMIT=600 TOPN=5 python tools/grid_all.py | grep -E "^# |^## 지금|^\| (유지|현금|숏|롱) |^- 판정" | awk '/^## 22:30/{exit} {print}'; done ;;
+            grid-add) LOCK_RANK=7 LOCK_BUF=1.0 LOCK_MAXORD=1000 LOCK_DRIFT=0.0015 TOPK=10 COND_H=6 NS=3.5,4,5,6 LS=10 SIDES=1 ORDER_LIMIT=1000 TOPN=6 python tools/grid_all.py | grep -E "^# |^- 분봉|^## 지금|^\| (유지|현금|롱) " | awk '/^## 22:30/{exit} {print}' ;;
             grid-nofloor) NS=3 LS=10 SIDES=-1 ORDER_LIMIT=400 python tools/grid_all.py ;;
             grid-floor) FLOOR_RANK=22 FLOOR_GAP=0.6 NS=3 LS=10 SIDES=-1 ORDER_LIMIT=395 TOPN=8 python tools/grid_all.py ;;
             hun-now) python tools/hun_now.py ;;
