@@ -34,7 +34,7 @@ permissions:
 # 30분마다 오는 감시·명령 확인이 대기 중인 주문·판단을 지우지 않게 한다. 주문끼리는 같은 묶음이라 겹쳐 돌지 않는다.
 concurrency:
   group: >-
-    trading-bot-${{ (inputs.mode == 'tick' || inputs.mode == 'tick-sim' || inputs.mode == 'endgame' || inputs.mode == 'rival-check' || inputs.mode == 'endgame-reduce-team' || inputs.mode == 'endgame-resize-120' || startsWith(inputs.mode, 'endgame-guard21') || startsWith(inputs.mode, 'endgame-reopen') || startsWith(inputs.mode, 'endgame-grow') || inputs.mode == 'kospi-sell-all' || inputs.mode == 'endgame-close-all' || startsWith(inputs.mode, 'endgame-resize') || contains(github.event.schedule, '5 * * 1-5') || github.event.schedule == '4 6 * * 1-5' || github.event.schedule == '22 0 * * *') && 'trade'
+    trading-bot-${{ (inputs.mode == 'tick' || inputs.mode == 'tick-sim' || inputs.mode == 'endgame' || inputs.mode == 'rival-check' || inputs.mode == 'endgame-reduce-team' || inputs.mode == 'endgame-resize-120' || startsWith(inputs.mode, 'endgame-guard21') || startsWith(inputs.mode, 'endgame-reopen') || startsWith(inputs.mode, 'endgame-grow') || startsWith(inputs.mode, 'endgame-enter') || startsWith(inputs.mode, 'endgame-lockclose') || inputs.mode == 'kospi-sell-all' || inputs.mode == 'endgame-close-all' || startsWith(inputs.mode, 'endgame-resize') || contains(github.event.schedule, '5 * * 1-5') || github.event.schedule == '4 6 * * 1-5' || github.event.schedule == '22 0 * * *') && 'trade'
     || (inputs.mode == 'autopilot' || inputs.mode == 'autopilot-backup' || inputs.mode == 'summary' || contains(github.event.schedule, '7 * * 1-5') || github.event.schedule == '23 9 * * 1-5') && 'plan'
     || 'misc' }}
   cancel-in-progress: false
