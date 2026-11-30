@@ -117,16 +117,21 @@ def main() -> int:
             close_cost = nn * krw * 0.001 / 1e8                 # 수수료 5 + 슬리피지 2 + 충격 3bp → %p
         except Exception:  # noqa: BLE001
             close_cost = 0.3
-        be = float(tr["returnPct"]) + close_cost
-        if c["our_ret"] >= be and not be_p.exists():
-            try:
-                import telegram_bot
-                telegram_bot.send(f"✅ 정리해도 {tr.get('nickname')} 위: 우리 {c['our_ret']:+.2f}% ≥ {be:+.2f}% (기준 {float(tr['returnPct']):+.2f}% + 정리 비용 {close_cost:.2f}%p). "
-                                  f"지금 정리하면 {tr.get('nickname')} 보다 위로 끝남 — 정리하려면 /close 또는 대화 '정리해' (정리선 {line:+.2f}% 까지 기다리는 중)")
-                be_p.write_text(json.dumps({"at": now.isoformat(timespec="seconds"), "our_ret": c["our_ret"], "be": be}), encoding="utf-8")
-                print(f"- ✅ 손익분기 선 {be:+.2f}% 넘음 — 주인에게 알림")
-            except Exception as e:  # noqa: BLE001
-                print(f"  (텔레그램 알림 실패: {type(e).__name__})")
+        # 16:00 주인: '대충해' 팀(Stanley, 19등)보다 정리 뒤에도 위에 있을 수 있는 마지막 선 — 그 근처로 내려오면 알림
+        dn = next((r for r in rows if r.get("nickname") == ov.get("floor_nick", "Stanley")), None)
+        if dn:
+            fl = float(dn["returnPct"]) + close_cost          # 이 아래로 가면 정리해도 대충해 아래
+            warn = fl + 0.5
+            print(f"- 대충해({dn.get('nickname')}) {float(dn['returnPct']):+.2f}% + 정리 비용 {close_cost:.2f}%p = 마지막 선 {fl:+.2f}% (알림 {warn:+.2f}%)")
+            if c["our_ret"] <= warn and not be_p.exists():
+                try:
+                    import telegram_bot
+                    telegram_bot.send(f"⚠️ 대충해(Stanley) 근접: 우리 {c['our_ret']:+.2f}% · Stanley {float(dn['returnPct']):+.2f}%. "
+                                      f"{fl:+.2f}% 아래로 가면 정리해도 대충해 아래 — 지금 정리하려면 /close 또는 대화 '정리해'")
+                    be_p.write_text(json.dumps({"at": now.isoformat(timespec="seconds"), "our_ret": c["our_ret"], "floor": fl}), encoding="utf-8")
+                    print("- ⚠️ 대충해 근접 알림 보냄")
+                except Exception as e:  # noqa: BLE001
+                    print(f"  (텔레그램 알림 실패: {type(e).__name__})")
         near_p = ROOT / "state" / "near_alert.json"            # 15:46 주인 요청
         if c["our_ret"] >= line - 0.5 and not near_p.exists():
             try:
