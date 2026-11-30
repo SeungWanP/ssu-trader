@@ -205,10 +205,10 @@ def main():
 
     if a.enter and a.futures_only:
         sd, w_, l_ = a.enter[0], float(a.enter[1]), int(float(a.enter[2]))
-        ov = {"side": sd, "weight": w_, "leverage": l_, "rank": 10, "buf": 1.0, "until": "2026-12-01T00:00:00+09:00",
+        ov = {"side": sd, "weight": w_, "leverage": l_, "rank": 10, "ref_nick": "P3u4r", "buf": 1.0, "until": "2026-12-01T00:00:00+09:00",
               "set_at": dt.datetime.now(KST).isoformat(timespec="seconds"),
               "note": (f"주인 위임(11/30 14:52, 공식 기준 10등 안 20점): BTC {'롱' if sd == 'long' else '숏'} 명목 총자산 {w_*l_:.1f}배·{l_}배수, "
-                       "10등 자리 +1%p 에 닿으면 전부 정리 — 사전 등록 16-32 (10등 안 30%·20등 안 99%)")}
+                       "7등 P3u4r(현금, 0%) +1%p 에 닿으면 전부 정리(주인 제안 15:02 — 6~15등이 나스닥을 들고 촘촘해 움직이지 않는 기준) — 사전 등록 16-32 (10등 안 30%·20등 안 99%)")}
         global OVERRIDE
         OVERRIDE = ov
         if not a.simulate:

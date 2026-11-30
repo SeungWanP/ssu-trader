@@ -105,15 +105,15 @@ def main() -> int:
     if ov:                                         # 11/30 14:52: 공식 기준 '10등 안' — 교수님 대신 10등 자리 + buf 에 닿으면 정리 (사전 등록 16-32)
         oth = sorted((r for r in rows if r.get("nickname") != risk["nickname"]), key=lambda r: -float(r.get("equityKrw") or 0))
         k, buf = int(ov.get("rank", 10)), float(ov.get("buf", 1.0))
-        tr = oth[k - 1]
+        tr = next((r for r in oth if r.get("nickname") == ov.get("ref_nick")), None) or oth[k - 1]   # 15:02 주인 제안: 7등 P3u4r(현금) 고정 기준
         line = float(tr["returnPct"]) + buf
-        print(f"- {now:%m/%d %H:%M} 우리 {c['our_rank']}등 {c['our_ret']:+.2f}% · {k}등 자리 {tr.get('nickname')} {float(tr['returnPct']):+.2f}% "
+        print(f"- {now:%m/%d %H:%M} 우리 {c['our_rank']}등 {c['our_ret']:+.2f}% · 기준 {tr.get('nickname')} {float(tr['returnPct']):+.2f}% "
               f"→ 정리선 {line:+.2f}% (차이 {c['our_ret'] - line:+.2f}%p)")
         if c["our_ret"] < line:
-            print("- 아직 10등 자리 +%.1f%%p 아래 — 선물 그대로" % buf)
+            print("- 아직 기준 +%.1f%%p 아래 — 선물 그대로" % buf)
             return 1
         rec = {**c, "at": now.isoformat(timespec="seconds"), "forced": True,
-               "reason": f"10등 굳히기 — 우리 {c['our_ret']:+.2f}% ≥ {k}등 자리 {tr.get('nickname')} {float(tr['returnPct']):+.2f}% + {buf}%p (사전 등록 16-32)"}
+               "reason": f"10등 굳히기 — 우리 {c['our_ret']:+.2f}% ≥ 기준 {tr.get('nickname')} {float(tr['returnPct']):+.2f}% + {buf}%p (사전 등록 16-32)"}
         (ROOT / "state" / LOCK).write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
         with (ROOT / "journal" / "strategy_changes.jsonl").open("a", encoding="utf-8") as f:
             f.write(json.dumps({"ts": rec["at"], "type": "lockin", "by": "rule", "detail": rec}, ensure_ascii=False) + "\n")
