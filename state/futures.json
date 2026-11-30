@@ -2,7 +2,7 @@
  "wallets": {
   "BTC": 0,
   "ETH": 0,
-  "USDT": 2030865.6743028215
+  "USDT": 2029791.4688691217
  },
  "positions": [
   {
@@ -12,24 +12,43 @@
    "marginMode": "isolated",
    "qty": 366.635,
    "entry": 60066.688372140066,
-   "mark": 60040.78883808,
+   "mark": 59251.33693478,
    "leverage": 10,
    "isolatedMargin": 2202255.0291319606,
-   "unrealized": -9495.67567011259,
-   "maintMargin": 308261.09231298923,
+   "unrealized": -298936.37423650664,
+   "maintMargin": 302472.2783416613,
    "liquidationPrice": 54795.90657278735,
    "liquidationNote": null,
-   "fundingPaid": 0,
+   "fundingPaid": -1074.2054336997,
    "realized": -7598.244147440304,
    "asset": "USDT",
-   "notional": 22013054.61564946,
-   "marginBalance": 2192759.353461848,
-   "fundingRate": 5.821e-05,
-   "nextFunding": 1796025600000
+   "notional": 21723613.917083066,
+   "marginBalance": 1903318.654895454,
+   "fundingRate": -6.09e-06,
+   "nextFunding": 1796054400000
   }
  ],
- "equityKrw": 5608345768.424976,
+ "equityKrw": 5224576134.573096,
  "events": [
+  {
+   "id": 1260,
+   "student_id": "s32",
+   "symbol": "BTCUSDT.P",
+   "kind": "funding",
+   "margin_mode": "isolated",
+   "qty": 366.635,
+   "entry_price": null,
+   "mark": 59696.5,
+   "margin_balance": null,
+   "maint_margin": null,
+   "bracket": null,
+   "amount": -1074.2054336997,
+   "asset": "USDT",
+   "note": "펀딩비율 0.0049% · 지급",
+   "ts": 1796025618821,
+   "actor_id": null,
+   "actor_label": null
+  },
   {
    "id": 1246,
    "student_id": "s32",
@@ -578,25 +597,6 @@
    "asset": "USDT",
    "note": "펀딩비율 -0.0061% · 수취",
    "ts": 1795219245605,
-   "actor_id": null,
-   "actor_label": null
-  },
-  {
-   "id": 934,
-   "student_id": "s32",
-   "symbol": "BTCUSDT.P",
-   "kind": "funding",
-   "margin_mode": "isolated",
-   "qty": 45.035,
-   "entry_price": null,
-   "mark": 59295.38156522,
-   "margin_balance": null,
-   "maint_margin": null,
-   "bracket": null,
-   "amount": -68.1210751492248,
-   "asset": "USDT",
-   "note": "펀딩비율 0.0026% · 지급",
-   "ts": 1795190445403,
    "actor_id": null,
    "actor_label": null
   }
