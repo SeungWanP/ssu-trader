@@ -257,15 +257,15 @@
     "target_weight": 0.0
   },
   "endgame": {
-    "active": false,
+    "active": true,
     "start": "2026-11-17",
     "end": "2026-11-30",
-    "weight": 0.0,
-    "leverage": 25,
+    "weight": 0.3,
+    "leverage": 10,
     "symbol": "BTCUSDT.P",
     "margin_mode": "isolated",
     "ma_n": 100,
-    "side": null,
+    "side": "long",
     "close": 59938.8,
     "ma": 77064.23,
     "asof": "2026-11-29",
@@ -276,19 +276,7 @@
     "crash": true,
     "crash_dist_ma": -0.1825,
     "crash_ret_lb": -0.2236,
-    "lockin": {
-      "ok": true,
-      "ahead": true,
-      "diff_pct": 1.978,
-      "buffer_pct": 1.5,
-      "our_ret": -1.976,
-      "rival_ret": -3.953,
-      "our_rank": 16,
-      "rival_rank": 18,
-      "rival_nick": "김장군",
-      "at": "2026-11-30T07:04:42+09:00",
-      "rule": "사전 등록 16-4: 교수님보다 앞서면 막바지 선물 명목 0%"
-    }
+    "override_note": "주인 위임(11/30 14:52, 공식 기준 10등 안 20점): BTC 롱 명목 총자산 3.0배·10배수, 10등 자리 +1%p 에 닿으면 전부 정리 — 사전 등록 16-32 (10등 안 30%·20등 안 99%)"
   },
   "dividend": {
     "ok": true,
