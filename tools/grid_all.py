@@ -203,11 +203,14 @@ def main() -> int:
             if lock_max is not None and orders + int(np.ceil(nn)) <= int(lock_max):
                 gain = side * nn                                   # 비트코인 1(=100%) 당 %p
                 buf = float(os.environ.get("LOCK_BUF", "0.6"))
-                a = (PROF0 + buf - (OUR - cost)) / nn             # 이만큼 유리하게 가면 교수님 +buf %p
+                tgt_lvl = PROF0
+                if os.environ.get("LOCK_RANK"):                   # 16-32: k등 자리(우리 빼고 줄 세운 k번째) + buf 에 닿으면 정리
+                    tgt_lvl = sorted(others, reverse=True)[int(os.environ["LOCK_RANK"]) - 1]
+                a = (tgt_lvl + buf - (OUR - cost)) / nn
                 fav = -mn if side < 0 else mx
                 pre_fav = (-pmin_g if side < 0 else pmax_g)
                 hitl = (pre_fav >= a) & ~liq                         # 개장 전(교수님 멈춤) 경로에서 닿으면 굳힘
-                our = np.where(hitl, PROF0 + buf - nn * FEE, our)
+                our = np.where(hitl, tgt_lvl + buf - nn * FEE - nn * float(os.environ.get("LOCK_DRIFT", "0")), our)
                 orders = orders + int(np.ceil(nn))
                 lock_hit.append(hitl.mean())
                 _ = (gain, fav)
@@ -225,6 +228,9 @@ def main() -> int:
             above = (others[None, :] > our[:, None]).sum(1)
             # 교수님은 others 안에 있으니 움직인 값으로 바꿔 셈
             above = above - (PROF0 > our) + (prof_f > our) + (hun_f > our)
+            k = int(os.environ.get("TOPK", "0"))
+            if k:                                              # 16-32: (k등 안 확률, 20등 안 확률)
+                return (above <= k - 1).mean(), (above <= 19).mean()
             return (above <= 19).mean(), (our > prof_f).mean()
 
         combos = [("유지", 0, 0, True)] + [("현금", 0, 0, False)]
