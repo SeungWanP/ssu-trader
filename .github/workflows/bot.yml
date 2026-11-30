@@ -130,6 +130,8 @@ jobs:
             endgame-enter-long3) python tools/execute_plan.py --futures-only --enter long 0.30 10 ;;   # 11/30 14:52 주인 위임 (16-32)
             endgame-enter-long3-fill) python tools/execute_plan.py --futures-only --enter long 0.30 10 --resize 1.0 ;;   # 사고 16 뒤 3배로 채우기 (주인 한도 2500)
             endgame-enter-long3-fill-sim) python tools/execute_plan.py --futures-only --enter long 0.30 10 --resize 1.0 --simulate ;;
+            endgame-enter-long4-fill) python tools/execute_plan.py --futures-only --enter long 0.40 10 --resize 1.0 ;;   # 11/30 21:09 주인 결정 4배
+            endgame-enter-long4-fill-sim) python tools/execute_plan.py --futures-only --enter long 0.40 10 --resize 1.0 --simulate ;;
             endgame-enter-long3-sim) python tools/execute_plan.py --futures-only --enter long 0.30 10 --simulate ;;
             endgame-grow-600) python tools/execute_plan.py --futures-only --grow-to 0.60 10 ;;   # 11/30 04:30 주인 (환전이 손실 정지 단계라 막혀 있는 USDT 안: 6배→5.8배) 주인 발언 → 16-27 판정 숏 6배·10배수, 손절선 끔
             endgame-grow-600-sim) python tools/execute_plan.py --futures-only --grow-to 0.60 10 --simulate ;;
