@@ -132,6 +132,18 @@ def main() -> int:
                     print("- ⚠️ 대충해 근접 알림 보냄")
                 except Exception as e:  # noqa: BLE001
                     print(f"  (텔레그램 알림 실패: {type(e).__name__})")
+        sl = float(ov.get("stop_pct", -10.0))                # 19:20 주인 요청
+        for lvl, name, msg in ((sl + 1.0, "stop_near", f"⚠️ 손절선 접근: 우리 {c['our_ret']:+.2f}% (손절선 {sl:+.1f}%, 남은 {c['our_ret'] - sl:.2f}%p). 손절선에 닿으면 다시 묻습니다."),
+                               (sl, "stop_hit", f"🛑 손절선 도달: 우리 {c['our_ret']:+.2f}% ≤ {sl:+.1f}%. 정리하려면 /close 또는 대화 '정리해' — 승인 전까지 주문하지 않습니다.")):
+            fp = ROOT / "state" / f"{name}.json"
+            if c["our_ret"] <= lvl and not fp.exists():
+                try:
+                    import telegram_bot
+                    telegram_bot.send(msg)
+                    fp.write_text(json.dumps({"at": now.isoformat(timespec="seconds"), "our_ret": c["our_ret"]}), encoding="utf-8")
+                    print(f"- {msg}")
+                except Exception as e:  # noqa: BLE001
+                    print(f"  (텔레그램 알림 실패: {type(e).__name__})")
         near_p = ROOT / "state" / "near_alert.json"            # 15:46 주인 요청
         if c["our_ret"] >= line - 0.5 and not near_p.exists():
             try:
