@@ -109,6 +109,24 @@ def main() -> int:
         line = float(tr["returnPct"]) + buf
         print(f"- {now:%m/%d %H:%M} 우리 {c['our_rank']}등 {c['our_ret']:+.2f}% · 기준 {tr.get('nickname')} {float(tr['returnPct']):+.2f}% "
               f"→ 정리선 {line:+.2f}% (차이 {c['our_ret'] - line:+.2f}%p)")
+        be_p = ROOT / "state" / "near_alert_be.json"         # 15:50 주인: 정리 비용을 내고도 기준 계좌보다 위인 선에서도 알림
+        try:
+            fpos = api.get("/api/futures")
+            nn = sum(abs(float(p.get("qty") or 0)) * float(p.get("mark") or 0) for p in (fpos.get("positions") or []))
+            krw = float(json.loads((ROOT / "state" / "rules.json").read_text(encoding="utf-8"))["fxNow"]["krwPerUsdt"])
+            close_cost = nn * krw * 0.001 / 1e8                 # 수수료 5 + 슬리피지 2 + 충격 3bp → %p
+        except Exception:  # noqa: BLE001
+            close_cost = 0.3
+        be = float(tr["returnPct"]) + close_cost
+        if c["our_ret"] >= be and not be_p.exists():
+            try:
+                import telegram_bot
+                telegram_bot.send(f"✅ 정리해도 {tr.get('nickname')} 위: 우리 {c['our_ret']:+.2f}% ≥ {be:+.2f}% (기준 {float(tr['returnPct']):+.2f}% + 정리 비용 {close_cost:.2f}%p). "
+                                  f"지금 정리하면 {tr.get('nickname')} 보다 위로 끝남 — 정리하려면 /close 또는 대화 '정리해' (정리선 {line:+.2f}% 까지 기다리는 중)")
+                be_p.write_text(json.dumps({"at": now.isoformat(timespec="seconds"), "our_ret": c["our_ret"], "be": be}), encoding="utf-8")
+                print(f"- ✅ 손익분기 선 {be:+.2f}% 넘음 — 주인에게 알림")
+            except Exception as e:  # noqa: BLE001
+                print(f"  (텔레그램 알림 실패: {type(e).__name__})")
         near_p = ROOT / "state" / "near_alert.json"            # 15:46 주인 요청
         if c["our_ret"] >= line - 0.5 and not near_p.exists():
             try:
