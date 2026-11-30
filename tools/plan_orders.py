@@ -271,7 +271,8 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
                                           "dryRun_first": True, "note": f"{tag} 선물 크기 키우기용 USDT (KRW→USDT 1.05%)" + (f" ({i+1}/{n} 분할)" if n > 1 else "")})
                     steps.append({"type": "fut_transfer", "asset": "USDT", "amount": move,
                                   "note": f"{tag} 크기 키우기 증거금 {move:,.2f} USDT 추가 (격리)"})
-                why_g = (f"{e['resize_note']}: 명목 {cur:,.0f} → {tgt:,.0f} USDT" if e.get("resize_note") else
+                why_g = (f"{e.get('resize_note') or e['override_note'] + ' · 사고 16 로 줄어든 몫 채우기'}: 명목 {cur:,.0f} → {tgt:,.0f} USDT"
+                         if (e.get("resize_note") or e.get("override_note")) else
                          f"{sig} → 크기 키우기 {resize:.0%}: 명목 {cur:,.0f} → 목표 {tgt:,.0f} USDT (증거금 {e['weight']*100:.0f}% × {L}배, "
                          f"11/24 주인 결정 '20등 안 · 수익만', 사전 등록 16)")
                 steps += orders("buy" if want > 0 else "sell", add_n / mark * 0.995, why_g)
