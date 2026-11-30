@@ -204,6 +204,9 @@ jobs:
             lev-size-pre24) PRE24=-0.03 python tools/lev_size.py ;;
             lev-size-both) python tools/lev_size.py && CUSH=0.0897 python tools/lev_size.py ;;   # 16-15 배수 × 비중 (읽기만)
             fut-now) python tools/fut_now.py ;;   # 지금 선물 포지션 (읽기만)
+            btc-chart) sudo apt-get install -y -qq fonts-nanum >/dev/null && pip install -q matplotlib && python tools/btc_chart.py ;;   # 1분 봉 차트 (읽기만)
+            grid-final) COND_H=6 JUDGE_MEAN=1 NS=0.5,1,2,3,4,6 LS=5,10,25 ORDER_LIMIT=1500 TOPN=4 python tools/grid_all.py ;
+                        echo "### 손절선 22등+0.6%p"; FLOOR_RANK=22 FLOOR_GAP=0.6 COND_H=6 JUDGE_MEAN=1 NS=0.5,1,2,3,4,6 LS=10 ORDER_LIMIT=1500 TOPN=3 python tools/grid_all.py | grep -E "^## 지금|^\| (유지|현금|숏|롱) |^- 판정" | awk '/^## 22:30/{exit} {print}' ;;
             plan-chart) sudo apt-get install -y -qq fonts-nanum >/dev/null && pip install -q matplotlib && python tools/plan_chart.py ;;   # 계획 분봉 그래프 (읽기만)
             dir-size-min) python tools/dir_size_min.py ;;   # 16-14 분봉 (읽기만)
             dir-size) python tools/dir_size.py ;;   # 16-13 (읽기만)

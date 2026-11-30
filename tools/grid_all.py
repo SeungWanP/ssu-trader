@@ -91,6 +91,11 @@ def main() -> int:
     q = abs(q)
     n0 = q * P0 * krw / 1e8                              # 지금 명목 %p
     m0 = float(pos.get("isolatedMargin") or 0) * krw / 1e8 if pos else 0.0
+    try:                                                   # 선물 지갑에 놀고 있는 USDT 도 환전 없이 증거금으로 쓸 수 있음
+        fw = api.get("/api/futures")
+        m0 += float(((fw.get("wallets") or fw.get("wallet") or {}).get("USDT")) or 0) * krw / 1e8
+    except Exception:  # noqa: BLE001
+        pass
     now = dt.datetime.now(KST)
     print(f"# 사전 등록 16-24 — {now:%m/%d %H:%M} · 우리 {OUR:+.2f}% · HUN {HUN0:+.2f}% · 교수님 {PROF0:+.2f}% · 비트코인 {P0:,.0f}")
     print(f"- 지금: {'숏' if side0 < 0 else '롱' if side0 > 0 else '없음'} {q:.3f} BTC · 명목 {n0:.0f}%p (총자산의 {n0/E:.1f}배) · 증거금 {m0:.1f}%p · USDT {krw:,.0f}원\n")
