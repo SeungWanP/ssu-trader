@@ -186,7 +186,7 @@ def log_decision(what: str, detail: dict):
 
 
 HELP = ("명령\n/status 계좌·순위\n/strategy 지금 전략\n/today 오늘 거래\n/halt 모든 주문 멈춤\n/resume 다시 시작\n"
-        "/approve 막바지 선물 승인\n/deny 막바지 선물 거절\n"
+        "/approve 막바지 선물 승인\n/deny 막바지 선물 거절\n/close 막바지 선물 지금 전부 정리\n"
         "(명령은 GitHub 가 30분마다 확인하므로 답이 늦을 수 있습니다)")
 
 
@@ -203,6 +203,13 @@ def handle(cmd: str) -> str:
         HALT.write_text(f"텔레그램 명령 {dt.datetime.now(KST).isoformat(timespec='seconds')}\n", encoding="utf-8")
         log_decision("비상정지 (/halt)", {})
         return "⛔ 비상정지했습니다. 다음 실행부터 주문·환전을 하지 않습니다. 다시 시작: /resume"
+    if c in ("/close", "정리", "정리해"):              # 11/30 15:48 주인 요청 — 막바지 선물 전부 정리
+        rec = {"ok": True, "forced": True, "at": dt.datetime.now(KST).isoformat(timespec="seconds"),
+               "reason": "주인 승인(텔레그램 /close) — 10등 정리선 뒤 선물 전부 정리 (사전 등록 16-32)"}
+        STATE.mkdir(exist_ok=True)
+        (STATE / "lockin.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
+        log_decision("막바지 선물 정리 승인 (/close)", {"lockin": rec})
+        return "✅ 정리 승인 — 이 실행에서 바로 선물 전부 정리를 시작합니다 (약 300건, 10분 남짓)."
     if c in ("/approve", "승인"):
         d = endgame_approval.set_status("approved", "telegram", ROOT)
         log_decision(f"막바지 선물 승인 ({d['start']} 시작)", {"endgame_approval": d})

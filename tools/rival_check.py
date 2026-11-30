@@ -114,13 +114,25 @@ def main() -> int:
             try:
                 import telegram_bot
                 telegram_bot.send(f"⏰ 10등 정리선 접근: 우리 {c['our_ret']:+.2f}% (정리선 {line:+.2f}%, 남은 {line - c['our_ret']:.2f}%p). "
-                                  "정리선에 닿으면 바로 전부 정리합니다 — 멈추려면 /halt")
+                                  "정리선에 닿으면 다시 알리고 주인 승인(/close 또는 대화 '정리해')을 기다립니다.")
                 near_p.write_text(json.dumps({"at": now.isoformat(timespec="seconds"), "our_ret": c["our_ret"], "line": line}), encoding="utf-8")
                 print("- ⏰ 정리선 0.5%p 안 — 주인에게 텔레그램 알림")
             except Exception as e:  # noqa: BLE001
                 print(f"  (텔레그램 알림 실패: {type(e).__name__})")
         if c["our_ret"] < line:
             print("- 아직 기준 +%.1f%%p 아래 — 선물 그대로" % buf)
+            return 1
+        if ov.get("ask_owner", True):                  # 15:48 주인 선택 '내 승인 후 정리' — 알림만, 정리는 주인 /close 또는 대화 '정리해'
+            req_p = ROOT / "state" / "close_request.json"
+            if not req_p.exists():
+                try:
+                    import telegram_bot
+                    telegram_bot.send(f"🏁 10등 정리선 도달: 우리 {c['our_ret']:+.2f}% (정리선 {line:+.2f}%). 정리하려면 /close 또는 대화에서 '정리해' "
+                                      "— 승인 전까지 주문하지 않습니다 (기다리는 동안 가격이 되돌아갈 수 있음).")
+                    req_p.write_text(json.dumps({"at": now.isoformat(timespec="seconds"), "our_ret": c["our_ret"], "line": line}), encoding="utf-8")
+                except Exception as e:  # noqa: BLE001
+                    print(f"  (텔레그램 알림 실패: {type(e).__name__})")
+            print(f"- 🏁 정리선 도달({c['our_ret']:+.2f}% ≥ {line:+.2f}%) — 주인 승인 기다림 (주문 안 함)")
             return 1
         rec = {**c, "at": now.isoformat(timespec="seconds"), "forced": True,
                "reason": f"10등 굳히기 — 우리 {c['our_ret']:+.2f}% ≥ 기준 {tr.get('nickname')} {float(tr['returnPct']):+.2f}% + {buf}%p (사전 등록 16-32)"}
