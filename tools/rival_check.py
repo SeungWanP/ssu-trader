@@ -109,6 +109,16 @@ def main() -> int:
         line = float(tr["returnPct"]) + buf
         print(f"- {now:%m/%d %H:%M} 우리 {c['our_rank']}등 {c['our_ret']:+.2f}% · 기준 {tr.get('nickname')} {float(tr['returnPct']):+.2f}% "
               f"→ 정리선 {line:+.2f}% (차이 {c['our_ret'] - line:+.2f}%p)")
+        near_p = ROOT / "state" / "near_alert.json"            # 15:46 주인 요청
+        if c["our_ret"] >= line - 0.5 and not near_p.exists():
+            try:
+                import telegram_bot
+                telegram_bot.send(f"⏰ 10등 정리선 접근: 우리 {c['our_ret']:+.2f}% (정리선 {line:+.2f}%, 남은 {line - c['our_ret']:.2f}%p). "
+                                  "정리선에 닿으면 바로 전부 정리합니다 — 멈추려면 /halt")
+                near_p.write_text(json.dumps({"at": now.isoformat(timespec="seconds"), "our_ret": c["our_ret"], "line": line}), encoding="utf-8")
+                print("- ⏰ 정리선 0.5%p 안 — 주인에게 텔레그램 알림")
+            except Exception as e:  # noqa: BLE001
+                print(f"  (텔레그램 알림 실패: {type(e).__name__})")
         if c["our_ret"] < line:
             print("- 아직 기준 +%.1f%%p 아래 — 선물 그대로" % buf)
             return 1
@@ -120,7 +130,7 @@ def main() -> int:
         print(f"- ✅ {rec['reason']} → 선물 전부 정리")
         try:
             import telegram_bot
-            telegram_bot.send(f"🏁 10등 자리 도달: 우리 {c['our_ret']:+.2f}% → 규칙(사전 등록 16-32)대로 선물을 전부 정리합니다.")
+            telegram_bot.send(f"🏁 10등 정리선 도달: 우리 {c['our_ret']:+.2f}% (정리선 {line:+.2f}%) → 지금 선물 전부 정리 시작 (약 300건, 10분 남짓, 사전 등록 16-32)")
         except Exception as e:  # noqa: BLE001
             print(f"  (텔레그램 알림 실패: {type(e).__name__})")
         return 0
