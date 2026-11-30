@@ -170,6 +170,8 @@ def main():
     ap.add_argument("--reduce-note", default=None, help="--reduce-to 주문 이유 ({frm}·{to} 사용 가능)")
     ap.add_argument("--reopen", nargs=2, type=float, metavar=("WEIGHT", "LEVERAGE"), default=None,
                     help="11/29 주인 지시(노트북 없음): 지금 선물을 정리하고 이 증거금 비중·배수로 다시 잡기 (설정 파일은 그대로, 이번 한 번)")
+    ap.add_argument("--enter", nargs=3, metavar=("SIDE", "WEIGHT", "LEVERAGE"), default=None,
+                    help="11/30 14:52 주인 지시: 정리 표시를 보관하고 SIDE 로 다시 들어감 (사전 등록 16-32, 10등 자리 +1%%p 정리) — state/endgame_override.json")
     ap.add_argument("--grow-to", nargs=2, type=float, metavar=("WEIGHT", "LEVERAGE"), default=None,
                     help="11/30 주인 지시(대화): 같은 방향 선물을 명목 WEIGHT×LEVERAGE×총자산까지 키움 (지금 배수 그대로, 설정 파일은 그대로, 이번 한 번)")
     ap.add_argument("--sell-kospi-all", action="store_true",
@@ -201,6 +203,24 @@ def main():
         say("- ⚠️ 총자산을 알 수 없음 (risk.json 의 nickname 확인) — 주문하지 않음")
         return finish()
 
+    if a.enter and a.futures_only:
+        sd, w_, l_ = a.enter[0], float(a.enter[1]), int(float(a.enter[2]))
+        ov = {"side": sd, "weight": w_, "leverage": l_, "rank": 10, "buf": 1.0, "until": "2026-12-01T00:00:00+09:00",
+              "set_at": dt.datetime.now(KST).isoformat(timespec="seconds"),
+              "note": (f"주인 위임(11/30 14:52, 공식 기준 10등 안 20점): BTC {'롱' if sd == 'long' else '숏'} 명목 총자산 {w_*l_:.1f}배·{l_}배수, "
+                       "10등 자리 +1%p 에 닿으면 전부 정리 — 사전 등록 16-32 (10등 안 30%·20등 안 99%)")}
+        global OVERRIDE
+        OVERRIDE = ov
+        if not a.simulate:
+            lk_p = STATE / "lockin.json"
+            if lk_p.exists():
+                lk_p.rename(STATE / f"lockin_archived_{dt.datetime.now(KST):%Y%m%d_%H%M}.json")
+                say("- 아침 교수님 추월 정리 표시(lockin.json)를 보관 — 공식 기준이 '10등 안'이라 다시 들어감")
+            eg_save(open=False)
+            (STATE / "endgame_override.json").write_text(json.dumps(ov, ensure_ascii=False, indent=2), encoding="utf-8")
+            with (ROOT / "journal" / "strategy_changes.jsonl").open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"ts": ov["set_at"], "type": "endgame_override", "by": "owner_delegated", "detail": ov}, ensure_ascii=False) + "\n")
+        say(f"- 다시 들어가기: {ov['note']}")
     if a.futures_only:
         st = futures_only_state(today)
         if not st:
@@ -402,6 +422,19 @@ def main():
 
 
 
+OVERRIDE: dict | None = None
+
+
+def load_override() -> dict | None:
+    """state/endgame_override.json (마감 전까지만)."""
+    p = STATE / "endgame_override.json"
+    try:
+        ov = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return ov if dt.datetime.now(KST).isoformat() < ov.get("until", "") else None
+
+
 def futures_only_state(today: str) -> dict | None:
     """선물 전용 실행: 오늘(KST) 날짜로 막바지 기간을 보고, 방금 확정된 비트코인 일봉(UTC 마감 = 09:00 KST)으로 방향을 다시 정한다.
     판단 규칙은 autopilot.endgame_state 그대로 (백테스트 '그날 종가로 판단 → 바로 매매'에 맞춤). 결과는 strategy_state.json 의 endgame 에 쓴다."""
@@ -429,6 +462,9 @@ def futures_only_state(today: str) -> dict | None:
     import rival_check                      # 11/26 주인 결정: 교수님을 앞서면 선물 정리, 다시 안 들어감 (사전 등록 16-4)
     lk = rival_check.locked(ROOT)   # 교수님 추월(설정 lockin) 또는 주인 지시(--force) 로 만든 표시
     e = autopilot.endgame_state(eg, active and not lk, appr, prev, closes)
+    ov = OVERRIDE or load_override()
+    if ov and not lk:                       # 11/30 14:52 주인 위임: 공식 기준(10등 안)으로 다시 들어간 방향·크기 (사전 등록 16-32)
+        e.update(active=True, side=ov["side"], weight=ov["weight"], leverage=ov["leverage"], override_note=ov["note"])
     if lk:
         e["lockin"] = lk
         why_lk = lk.get("reason") or f"교수님 추월, 차이 {lk.get('diff_pct')}%p"
@@ -535,7 +571,7 @@ def run_futures(steps, run, stats):
             if stt != "ok":
                 say("- 선물 주문이 안 돼 나머지 선물 단계는 다음 실행에서")
                 return finish(stats)
-            if "청산" not in s["note"]:
+            if "청산" not in s["note"] and "정리" not in s["note"]:   # 11/30: 굳히기 정리 메모가 '정리'라 열림으로 잘못 남던 것 고침
                 opened, closed_only = True, False
     if opened:
         eg_save(open=True, entered=now().date().isoformat())

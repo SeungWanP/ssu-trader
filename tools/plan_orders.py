@@ -216,7 +216,9 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
         return out
     want = {"long": 1, "short": -1}.get(e.get("side")) if e.get("active") else 0
     have = 1 if pos_qty > 1e-9 else (-1 if pos_qty < -1e-9 else 0)
-    if want and "16-13" in str(e.get("rule", "")):                 # 11/28 주인 결정: 방향 고정
+    if want and e.get("override_note"):                              # 11/30 14:52 주인 위임 (사전 등록 16-32)
+        sig = e["override_note"]
+    elif want and "16-13" in str(e.get("rule", "")):                 # 11/28 주인 결정: 방향 고정
         sig = (f"주인 결정(11/28): BTC {'롱' if want > 0 else '숏'} 고정 — 교수님 2.03%p 뒤, 사전 등록 16-13 "
                f"(급락 국면 50시간: 숏 120%+안전장치 이김 51.1%·21등 밖 2.8%)")
     elif e.get("ok") and want and e.get("crash") and want > 0:       # 급락 국면이면 롱 (11/16 규칙) — 100일선 아래여도 롱
@@ -227,7 +229,7 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
     if have and have != want:                          # 기간 끝 또는 방향 바뀜 → 먼저 청산
         lk = e.get("lockin")
         if lk and not want and lk.get("reason"):
-            who = "규칙" if "안전장치" in lk["reason"] else "주인 지시"
+            who = "규칙" if ("안전장치" in lk["reason"] or "16-32" in lk["reason"]) else "주인 지시"
             why = f"{who}({lk['at'][5:16].replace('T', ' ')}): {lk['reason']} → 막바지 선물 전량 정리"
         elif lk and not want:
             why = (f"교수님 추월(우리 {lk.get('our_ret')}% · 교수님 {lk.get('rival_ret')}%, 차이 {lk.get('diff_pct')}%p) "
@@ -279,7 +281,7 @@ def plan_endgame(e: dict, pos_qty: float, fut_usdt: float, spot_usdt: float, equ
         return steps, skip
     if not want:
         return steps, skip
-    if not have and entered_open:
+    if not have and entered_open and not e.get("override_note"):   # 11/30: 주인 위임 다시 들어가기는 강제청산 추정과 다름
         return steps, ["막바지 선물: 포지션이 사라짐(강제청산 추정) — 증거금을 다 잃은 몫이라 다시 들어가지 않음"]
     margin = e["weight"] * equity / krw_per_usdt                    # 필요한 증거금 (USDT)
     if fut_usdt < margin * 0.98 and not have:          # 방향을 뒤집을 땐 청산으로 풀린 증거금을 다시 쓴다

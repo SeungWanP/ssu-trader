@@ -95,6 +95,35 @@ def main() -> int:
     if not c["ok"]:
         print(f"- ⚠️ 교수님 비교 못 함: {c['reason']} — 아무것도 안 함 (모르면 바꾸지 않는다)")
         return 1
+    ov = None
+    try:
+        ov = json.loads((ROOT / "state" / "endgame_override.json").read_text(encoding="utf-8"))
+        if now.isoformat() >= ov.get("until", ""):
+            ov = None
+    except (OSError, ValueError):
+        ov = None
+    if ov:                                         # 11/30 14:52: 공식 기준 '10등 안' — 교수님 대신 10등 자리 + buf 에 닿으면 정리 (사전 등록 16-32)
+        oth = sorted((r for r in rows if r.get("nickname") != risk["nickname"]), key=lambda r: -float(r.get("equityKrw") or 0))
+        k, buf = int(ov.get("rank", 10)), float(ov.get("buf", 1.0))
+        tr = oth[k - 1]
+        line = float(tr["returnPct"]) + buf
+        print(f"- {now:%m/%d %H:%M} 우리 {c['our_rank']}등 {c['our_ret']:+.2f}% · {k}등 자리 {tr.get('nickname')} {float(tr['returnPct']):+.2f}% "
+              f"→ 정리선 {line:+.2f}% (차이 {c['our_ret'] - line:+.2f}%p)")
+        if c["our_ret"] < line:
+            print("- 아직 10등 자리 +%.1f%%p 아래 — 선물 그대로" % buf)
+            return 1
+        rec = {**c, "at": now.isoformat(timespec="seconds"), "forced": True,
+               "reason": f"10등 굳히기 — 우리 {c['our_ret']:+.2f}% ≥ {k}등 자리 {tr.get('nickname')} {float(tr['returnPct']):+.2f}% + {buf}%p (사전 등록 16-32)"}
+        (ROOT / "state" / LOCK).write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
+        with (ROOT / "journal" / "strategy_changes.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"ts": rec["at"], "type": "lockin", "by": "rule", "detail": rec}, ensure_ascii=False) + "\n")
+        print(f"- ✅ {rec['reason']} → 선물 전부 정리")
+        try:
+            import telegram_bot
+            telegram_bot.send(f"🏁 10등 자리 도달: 우리 {c['our_ret']:+.2f}% → 규칙(사전 등록 16-32)대로 선물을 전부 정리합니다.")
+        except Exception as e:  # noqa: BLE001
+            print(f"  (텔레그램 알림 실패: {type(e).__name__})")
+        return 0
     print(f"- {now:%m/%d %H:%M} 우리 {c['our_rank']}등 {c['our_ret']:+.2f}% · 교수님({c['rival_nick']}) {c['rival_rank']}등 "
           f"{c['rival_ret']:+.2f}% · 차이 {c['diff_pct']:+.2f}%p (기준 {c['buffer_pct']:+.1f}%p)")
     floor = lk.get("floor_pct")                    # 16-12: 20등 안전장치 — 우리 수익률이 이 선에 닿으면 전부 정리
