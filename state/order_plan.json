@@ -1,7 +1,7 @@
 {
-  "asof": "2026-11-30",
-  "for_date": "2026-12-01",
-  "rebalance": true,
+  "asof": "2026-12-01",
+  "for_date": "2026-12-02",
+  "rebalance": false,
   "equity_target": 0,
   "orders": [],
   "skipped": [],
