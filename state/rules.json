@@ -136,7 +136,7 @@
    "allowShort": false,
    "maxLeverage": 1,
    "lotStep": 1,
-   "open": false,
+   "open": true,
    "hours": "09:00–15:30 Asia/Seoul (평일)"
   }
  },
@@ -146,7 +146,7 @@
    "USD/USDT": 15
   },
   "settlementEnabled": true,
-  "quotedAt": 1796286635516,
+  "quotedAt": 1796352357440,
   "settlementNote": "KRW↔USD는 1분 뒤 도착합니다 (2026-10-20부터 — 예전 T+1 영업일 규칙은 꺼짐). KRW↔USDT는 두 다리를 차례로 타서 약 2분입니다. USD↔USDT는 1분입니다 — 온체인 컨펌 시간입니다. 트론 (TRC-20) 19컨펌 x 3초 = 57초. 운송 중인 돈은 쓸 수 없지만 평가액에는 도착할 통화 기준으로 반영되므로, 그 사이 환율이 움직이면 그대로 손익이 됩니다. 아래 시간은 지금 환전했을 때 기준입니다 (요일에 따라 달라집니다).",
   "pairs": [
    {
@@ -154,21 +154,21 @@
     "to": "USD",
     "spreadBps": 90,
     "settleMs": 60000,
-    "settlesAt": 1796286695516
+    "settlesAt": 1796352417440
    },
    {
     "from": "USD",
     "to": "USDT",
     "spreadBps": 15,
     "settleMs": 60000,
-    "settlesAt": 1796286695516
+    "settlesAt": 1796352417440
    },
    {
     "from": "KRW",
     "to": "USDT",
     "spreadBps": 105,
     "settleMs": 120000,
-    "settlesAt": 1796286755516
+    "settlesAt": 1796352477440
    }
   ],
   "sourced": [
@@ -241,51 +241,51 @@
   "marks": [
    {
     "symbol": "BTCUSDT.P",
-    "mark": 56124.9,
-    "index_price": 56148.31826087,
-    "funding_rate": -4.72e-06,
-    "next_funding": 1796313600000,
-    "ts": 1796286633710
+    "mark": 51890.39075362,
+    "index_price": 51906.95456522,
+    "funding_rate": 9.957e-05,
+    "next_funding": 1796371200000,
+    "ts": 1796352354961
    },
    {
     "symbol": "SOLUSDT.P",
-    "mark": 66.98,
-    "index_price": 67.02593694,
-    "funding_rate": -0.0001212,
-    "next_funding": 1796313600000,
-    "ts": 1796286633710
+    "mark": 68.02633367,
+    "index_price": 68.02188249,
+    "funding_rate": 0.0001,
+    "next_funding": 1796371200000,
+    "ts": 1796352354961
    },
    {
     "symbol": "XRPUSDT.P",
-    "mark": 0.90514968,
-    "index_price": 0.90562824,
-    "funding_rate": -7.099e-05,
-    "next_funding": 1796313600000,
-    "ts": 1796286633710
+    "mark": 0.8489,
+    "index_price": 0.84934778,
+    "funding_rate": 7.03e-05,
+    "next_funding": 1796371200000,
+    "ts": 1796352354961
    },
    {
     "symbol": "ETHUSDT.P",
-    "mark": 1577.06,
-    "index_price": 1577.77651163,
-    "funding_rate": -1.31e-06,
-    "next_funding": 1796313600000,
-    "ts": 1796286633710
+    "mark": 1591.76089922,
+    "index_price": 1592.13488372,
+    "funding_rate": 0.0001,
+    "next_funding": 1796371200000,
+    "ts": 1796352354961
    },
    {
     "symbol": "BTCUSD_PERP",
-    "mark": 56028.71671423,
-    "index_price": 56045.91887418,
+    "mark": 51802.1,
+    "index_price": 51816.50418206,
     "funding_rate": 0.0001,
-    "next_funding": 1796313600000,
-    "ts": 1796286633475
+    "next_funding": 1796371200000,
+    "ts": 1796352354945
    },
    {
     "symbol": "ETHUSD_PERP",
-    "mark": 1574.31818852,
-    "index_price": 1574.92112549,
-    "funding_rate": 8.127e-05,
-    "next_funding": 1796313600000,
-    "ts": 1796286633475
+    "mark": 1589.12130352,
+    "index_price": 1589.40675208,
+    "funding_rate": 0.0001,
+    "next_funding": 1796371200000,
+    "ts": 1796352354945
    }
   ]
  },
@@ -298,26 +298,26 @@
   "ok": true,
   "usdkrw": {
    "pair": "USD/KRW",
-   "rate": 1322.4,
+   "rate": 1317.6,
    "source": "kis",
-   "ts": 1796286611542,
+   "ts": 1796352319906,
    "stale": false
   },
   "usdtusd": {
    "pair": "USDT/USD",
-   "rate": 0.9981599999999999,
+   "rate": 0.9980249999999999,
    "source": "kraken",
-   "ts": 1796286628260,
+   "ts": 1796352349707,
    "stale": false
   },
-  "krwPerUsdt": 1319.966784,
+  "krwPerUsdt": 1314.9977399999998,
   "upbit": {
    "pair": "USDT/KRW@upbit",
-   "rate": 1356,
+   "rate": 1358,
    "source": "upbit",
-   "ts": 1796286628488,
+   "ts": 1796352349932,
    "stale": false,
-   "premiumPct": 2.7298577840576987
+   "premiumPct": 3.2701394604678358
   }
  },
  "teamFields": "get_history(및 /api/me)의 모든 기록 행에 actor {nickname, studentNo}(그 주문을 낸 사람)와 isTeamAccount가 붙고, get_portfolio(/api/me)에는 isTeamAccount와 teammates [{nickname, studentNo, isLeader, isMe}]가 붙습니다 (단독 계좌는 false·[]). 주문자 기록(11/11) 이전의 팀 계좌 행은 actor 값이 null입니다."
