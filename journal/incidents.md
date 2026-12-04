@@ -51,9 +51,9 @@
 | 2026-11-11 | 같은 날 사고 팖 | 두산에너빌리티(034020) 매수 3건 2.50억 · 매도 3건 2.49억 — 규칙이 시킨 매도가 아님 | 위 표 1번: 보유를 최근 체결까지 두 배로 셈 → 실제 보유보다 많이 팔려다 거부 | common.find_positions, tests/test_holdings.py |
 | 2026-11-11 | 같은 날 사고 팖 | LS ELECTRIC(010120) 매수 3건 2.49억 · 매도 2건 1.67억 — 규칙이 시킨 매도가 아님 | 위 표 1번: 보유를 최근 체결까지 두 배로 셈 → 실제 보유보다 많이 팔려다 거부 | common.find_positions, tests/test_holdings.py |
 | 2026-11-11 | 같은 날 사고 팖 | S-Oil(010950) 매수 3건 2.50억 · 매도 2건 1.68억 — 규칙이 시킨 매도가 아님 | 위 표 1번: 보유를 최근 체결까지 두 배로 셈 → 실제 보유보다 많이 팔려다 거부 | common.find_positions, tests/test_holdings.py |
-| 2026-11-30 | 서버 거부 | 04:37 sell BTCUSDT.P 1.177주 — <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Just a moment</title><style>*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:#f | 확인 필요 | 확인 필요 |
-| 2026-11-30 | 훅 차단 | 04:06 주문 금액 101,240,583원 > 1회 한도 100,000,000원. 나눠서 주문하세요. | 확인 필요 | 확인 필요 |
-| 2026-11-30 | 훅 차단 | 04:33 손실 9.6% — 정지 단계에서는 원화를 다른 통화로 바꾸지 않습니다. | 확인 필요 | 확인 필요 |
+| 2026-11-30 | 서버 거부 | 04:37 sell BTCUSDT.P 1.177주 — <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Just a moment</title><style>*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:#f | Cloudflare 확인 페이지 응답 — 사고 13 | 재주문 없이 포지션 확인 뒤 다시 실행 · 확인함 |
+| 2026-11-30 | 훅 차단 | 04:06 주문 금액 101,240,583원 > 1회 한도 100,000,000원. 나눠서 주문하세요. | 분할 마지막 조각 1억 초과 — 사고 12 (시험에서) | 올림 나누기로 고침 · 확인함 |
+| 2026-11-30 | 훅 차단 | 04:33 손실 9.6% — 정지 단계에서는 원화를 다른 통화로 바꾸지 않습니다. | 규칙대로 막음(손실 정지 단계 환전 금지) | no_convert 로 있는 USDT 만큼 · 확인함 |
 | 2026-11-30 | 훅 차단 | 04:34 손실 9.6% — 정지 단계에서는 원화를 다른 통화로 바꾸지 않습니다. | 규칙대로 막음(손실 정지 단계 환전 금지) | 있는 USDT 만큼만 키우게 함(no_convert), 반복 없음 — 확인함 |
 | 2026-11-30 | 훅 차단 | 05:03 손실 10.6% ≥ 정지선 8% — 매수 금지, 청산만 허용. | 숏 정리(선물 매수)를 새 매수로 본 버그 — 사고 14 | 고침·시험 추가 — 확인함 |
 | 2026-12-01 | 주문 실행 누락 | 장중(14:00~15:20) 자동 실행 기록 없음 — 실행 시각 11:25, 16:51, 16:56, 17:28 | 대회(11/30) 뒤 GitHub 예약 지연, 할 주문 없음(목표·포지션 0) | 손 안 댐 — 봇 끄기는 주인 확인 뒤 · 확인함 |
