@@ -1,0 +1,23 @@
+flowchart TB
+  O["<b>사람 (주인·팀)</b><br/>목표·기준 결정 · 설정 파일 수정<br/>텔레그램 /approve · /halt · /close"]
+  C["<b>Claude 에이전트 (이 대화)</b><br/>분석·백테스트·사전 등록<br/>실행 코드·시험·사고 대응·기록"]
+  subgraph BOT["자동 실행 — GitHub Actions + Claude 예약 작업"]
+    direction LR
+    A["16:10 autopilot<br/>국면·종목·비트코인 신호"] --> E["14:45 / 09:10 execute_plan<br/>잔고·장시간·시세 신선도 확인"]
+    R["15분마다 rival-check<br/>순위표·정리선·손절선"] --> E
+  end
+  H["<b>훅 (마지막 안전장치)</b><br/>손실 −8% 매수 금지 · 1회 1억 · 하루 주문 한도<br/>이유 메모 · 같은 거부 반복 차단 · 설정은 사람만"]
+  S[("대회 서버 API<br/>paper MCP / REST")]
+  L[("장부·사고표·결정표")]
+  T["텔레그램 알림"]
+  Z["<b>다른 대화 (lazzy 크루)</b><br/>11/30 22:25~23:55<br/>MCP 직접 주문 1,456건"]
+  O -->|지시·승인| C
+  C -->|코드·모드 추가 git push| BOT
+  E --> H
+  H --> S
+  H --> L
+  S -->|순위표·시세| R
+  R --> T
+  T -->|알림| O
+  O -.->|토큰 소진 뒤| Z
+  Z -.->|훅·장부·사전 등록 밖| S
