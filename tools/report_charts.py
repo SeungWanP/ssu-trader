@@ -26,7 +26,7 @@ def curve():
     e = e[e.ts <= T("2026-11-30 21:20")]
     extra = pd.DataFrame({"ts": [T("2026-11-30 22:25"), T("2026-11-30 23:20"), T("2026-11-30 23:50"), T("2026-11-30 23:55")],
                           "return_pct": [-4.6, -13.05, -7.96, -12.55], "rank": [None, None, None, 19]})
-    e = pd.concat([e[["ts", "return_pct", "rank"]], extra]).sort_values("ts")
+    e = pd.concat([e[["ts", "return_pct", "rank"]], extra]).sort_values("ts").reset_index(drop=True)
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(12, 7.5), dpi=150, sharex=True, gridspec_kw={"height_ratios": [3, 1.3]})
     a1.plot(e.ts, e.return_pct, color="#1f6feb", lw=1.6)
     a1.axhline(0, color="#888", lw=0.7)
