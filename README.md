@@ -4,14 +4,33 @@
 Claude Code 가 수업 서버의 MCP 도구(`paper`)로 직접 시세를 읽고 주문합니다.
 **매매 판단은 백테스트한 규칙대로 자동 조종기(`tools/autopilot.py`)가**, 주문·대응·기록은 Claude 가, 한도는 훅이 맡습니다.
 
-## 지금 쓰는 전략 (11/10~): 적응형 55% + 역추세 10종목 25% + 비트코인 20% + 막바지 레버리지
+## 최종 결과와 제출물 (대회 2026-11-10 ~ 11-30)
+
+| 순위 | 수익률 (원화 환산 총자산) | MDD | 자동 실행 | 서버 거부 / 같은 거부 반복 | 토큰 |
+|---|---|---|---|---|---|
+| 19등 / 23팀 | −12.55% (8,744,588,403원, 시작 100억) | 15.2% | GitHub Actions 948회 | 2,326건 중 5건(0.21%) / 0건 | 커밋 전체 0건 |
+
+- 첫 2주(11/10~11/23)는 정한 규칙대로 운용해 −5.9%(MDD 10.2%) — 첫날 같은 비중(코스피 80·비트코인 20)으로 사 두기만 한 경우(−11.5%)의 절반만 잃었다.
+- 마지막 주에는 순위 가산점을 목표로 15분마다 순위를 보며 선물의 방향·크기를 바꿨고, 11/30 밤 비트코인 선물 롱을 16.7배까지 키운 뒤 청산해 크게 잃었다. 경위: `journal/2026-11-30.md`, `report/decision_calcs_1130.md`, `report/종합_대회전체_기록.md`.
+- 전략 노트·회고(각 1~2쪽)는 별도 문서로 제출. 근거 자료는 이 저장소에 있다.
+
+| 보고 싶은 것 | 파일 |
+|---|---|
+| 에이전트 코드 (판단 → 주문 → 검사 → 기록) | `tools/autopilot.py` → `tools/plan_orders.py` → `tools/execute_plan.py` → `.claude/hooks/risk_guard.py` · `order_log.py` |
+| 자동 실행 일정 | `.github/workflows/bot.yml` |
+| 에이전트 운영 지침 | `CLAUDE.md` |
+| 거래 장부 · 막힌 주문 · 총자산 스냅샷 | `journal/trades.jsonl` · `journal/blocked.jsonl` · `journal/equity_history.csv` |
+| 일별 판단 기록 · 전략 결정 · 사고표 | `journal/YYYY-MM-DD.md` · `journal/strategy_decisions.md` · `journal/incidents.md` |
+| 백테스트 · 사전 등록 보고서 | `report/backtest_*.md` · `report/preregistration_*.md` |
+
+## 최종 전략 (11/10~11/30): 적응형 55% + 역추세 10종목 25% + 비트코인 20% + 막바지 레버리지
 
 - 대회가 11/30 에 끝나고 절대수익률로 평가해서 남은 3주 선택지를 백테스트했고(`report/backtest_options.md`), 수익과 안정성을 함께 보려고 **샤프 비율이 어느 조건에서도 상위권인 안**을 골랐습니다. 지금과 비슷한 장 3주: 평균 +1.2%, −10% 넘게 잃을 확률 7%, 최악 −23%.
 - **적응형 코스피 55%**: 아래 국면 × 단계 규칙. 규칙의 '주식 비중'은 이 55% 안에서의 비중입니다.
 - **역추세 25%**: 매주 첫 거래일 최근 21거래일 가장 많이 빠진 하위 10%(10종목)를 같은 비중으로. `sleeves.rev`. 기간·종목 수는 논문 기준 — Jegadeesh(1990) 1개월 반전, Groot·Huij·Zhou 대형주 주간 교체. 비교: `report/backtest_rev_params.md`.
-- **비트코인 20%** (현물): 어제까지 완성된 일봉이 50일선 위면 보유, 아래면 USDT 로 보관.
-- **막바지 레버리지** (11/23~11/30): 총자산 20% 를 격리 증거금으로 BTC 무기한 선물 3배, 50일선 위 롱·아래 숏. 이 기간 다른 몫은 ×0.8. 근거: `report/backtest_endgame.md`.
-  **주인 승인 후에만 시작합니다.** 11/18 부터 텔레그램으로 승인 요청이 오면 `/approve`(승인) 또는 `/deny`(거절, 들어가 있으면 청산). 승인 전에는 선물 주문을 하지 않습니다. PC 에서는 `python tools/endgame_approval.py approve|deny|status`.
+- **비트코인 20%** (현물): 어제까지 완성된 일봉이 100일선 위면 보유, 아래면 원화로 둠 (11/16 50일선 → 100일선, `report/backtest_btc_ma2.md`).
+- **막바지 레버리지** (11/17~11/30): 총자산 20% 를 격리 증거금으로 BTC 무기한 선물 2배. 비트코인 급락 국면(50일선 −15% 이하 & 30일 −15% 이하)이면 롱, 아니면 100일선 위 롱·아래 숏. 이 기간 다른 몫은 ×0.8. 근거: 후보 280개 사전 등록 9·11 (`report/backtest_overlay*.md`, `report/objectivity_review_2026-11-16.md`).
+  주인 승인(`/approve`, 11/16) 뒤 시작했다. 11/24부터는 순위 목표로 50%×3배, 11/28 숏, 11/30 롱으로 바꿨다 (`journal/strategy_decisions.md`).
 
 ### 적응형 규칙
 2000~2026년 코스피 101종목 실제 일봉(배당 미포함)으로 1,152개 조합을 백테스트해 골랐습니다. 근거: `report/strategy_research.md`.
@@ -19,7 +38,7 @@ Claude Code 가 수업 서버의 MCP 도구(`paper`)로 직접 시세를 읽고 
 - **국면**(상승장 / 하락장 / 급락장)을 매일 판단하고, 국면마다 다른 방식(모멘텀 / 역추세 / 저변동성)과 비중을 씁니다.
 - **급락 반응**: 코스피가 하루 −2.5% 이하로 마감하면 3거래일 주식 0%. 선거 같은 예정 이벤트 전에 미리 줄이지는 않습니다(백테스트상 손해).
 - **자동 단계 조정**: 지금 방식이 최근 10거래일 −5% 넘게 잃으면 한 단계 방어적으로(균형형 → 안정형), 위 단계가 다시 +2% 넘게 벌면 복귀.
-- 사람이 없어도 작업 스케줄러가 매일 판단하고(16:10) 다음 날 주문합니다(14:50). 바뀐 내용과 이유는 `journal/strategy_changes.jsonl` 에 남습니다.
+- 사람이 없어도 GitHub Actions 가 매일 판단하고(16:10) 다음 날 14:45 에 주식, 매일 09:10 에 선물을 주문합니다. 바뀐 내용과 이유는 `journal/strategy_changes.jsonl` 에 남습니다.
 
 | 백테스트 (한 달 구간) | 평균 | 최악 | 평균 MDD | 2026 급락장 | 연평균 / 최대 낙폭 |
 |---|---:|---:|---:|---:|---|
@@ -33,7 +52,9 @@ PC 를 꺼 둬도 GitHub 서버가 정해진 시각에 대신 돌립니다. 판�
 
 | 한국 시각 | 하는 일 |
 |---|---|
-| 평일 14:00 (14:40 한 번 더) | `tools/execute_plan.py` — 오늘 계획대로 주문 (코스피는 15:20 전까지만, 비트코인은 24시간) |
+| 평일 14:45 (예비 14:52·14:55·15:04) | `tools/execute_plan.py` — 오늘 계획대로 주문 (코스피는 15:20 전까지만) |
+| 매일 09:10 (예비 09:22) | `tools/execute_plan.py --futures-only` — 막바지 선물 |
+| 11/28~ 15분마다 | `tools/rival_check.py` — 순위 확인, 정해 둔 선에서 알림·정리 |
 | 평일 16:10 | `tools/autopilot.py` — 다음 날 판단, 바뀌면 텔레그램 알림 |
 | 평일 16:30 | 하루 요약 텔레그램 |
 | 장중 30분마다 | `tools/watchdog.py` — 급락·서버 감시, 이상하면 텔레그램 |
@@ -60,7 +81,7 @@ GitHub 은 예약 시각보다 몇 분~수십 분 늦게 돌 때가 있어 명�
 | 정산 지연을 계획에 반영 | dryRun 견적 강제, 환전 중인 돈은 잔고에서 제외 | 테스트 "환전" |
 | 죽지 않기 | 502·타임아웃 시 재주문 금지·확인 후 진행, `/api/health`, tick 단위 재시작 | `CLAUDE.md` 서버 규칙 |
 | 토큰은 환경변수로, 커밋 금지 | `.mcp.json` 은 `${SSU_TOKEN}`, `.gitignore`, `tools/check_secrets.py` | `python tools/check_secrets.py` |
-| 전략 노트·회고 | `/final-report` → `report/전략노트.md`, `report/회고.md` | 최대 손실 거래 자료 `report/key_trades.json` |
+| 전략 노트·회고 | 별도 제출 문서 (근거: `journal/`, `report/종합_대회전체_기록.md`) | 최대 손실 거래 자료 `report/decision_calcs_1130.md` |
 
 ```
 CLAUDE.md                 봇의 운영 지침 (대회 규칙, 스탠스, 손실 단계, 기록 방식)
@@ -82,7 +103,7 @@ tools/
   watchdog.py             장중 30분마다: 코스피 급락·서버 상태 감시 (토큰 불필요)
   backtest_strategy.py    전략 전체 백테스트 → report/strategy_backtest.md
   backtest_multi.py       코스피·나스닥·코인·선물 비교 백테스트 → report/multi_market_backtest.md
-  btc_sleeve.py           비트코인 몫(총자산 20%) 50일선 신호 — autopilot 이 매일 부름
+  btc_sleeve.py           비트코인 몫(총자산 20%) 100일선 신호 — autopilot 이 매일 부름
   backtest_3w.py          남은 3주 기준 전 시장 비교 · backtest_endgame.py 막바지 레버리지 백테스트
   execute_plan.py         Claude 없이 계획대로 주문 (GitHub Actions) — 훅 검사·장부 그대로
   ssu_api.py              서버 REST 클라이언트 · telegram_bot.py 텔레그램 알림·명령
@@ -217,12 +238,12 @@ crontab -e
 
 | 막는 것 | 어디서 |
 |---|---|
-| 1회 주문 1,500만원 또는 총자산 15% 초과 | risk_guard |
+| 1회 주문 1억 원 또는 총자산 15% 초과 | risk_guard |
 | 손실 8% 이상에서 매수, 원화→외화 환전 | risk_guard |
-| 선물·레버리지 | risk_guard (`allow_futures: false`) |
+| 선물 배수 상한 초과 (처음 3배, 11/28 주인이 25배로) | risk_guard (`max_futures_leverage`) |
 | 보유보다 많이 파는 매도 (공매도) | risk_guard (토큰으로 보유 확인 가능할 때) |
-| dryRun 견적 없는 환전, 2,000만원 초과 환전 | risk_guard |
-| 하루 40건 초과 주문 | risk_guard |
+| dryRun 견적 없는 환전, 5억 원 초과 환전 | risk_guard |
+| 하루 주문 한도 초과 (400건, 11/30 주인이 2,500건으로) | risk_guard |
 | 가격·총자산 확인 실패 시 매수 | risk_guard (`fail_closed: true`) |
 | 이유(note) 없는 주문·환전 | risk_guard |
 | `.env` 읽기, risk.json·훅·설정 수정, HALT 삭제, 장부 수정·삭제 | settings.json deny |
@@ -234,7 +255,7 @@ crontab -e
 - **도구 이름·인증**: 사용 안내(guide.html)로 확인했습니다 — Bearer 인증, 현물 주문 `place_order`(= POST /api/signal), 환전 `convert`.
   다만 주문 응답과 get_portfolio 의 정확한 필드 모양은 토큰으로 첫 호출을 해 봐야 압니다. 훅은 응답 모양이 달라도
   최대한 찾아 읽고(체결가를 못 찾으면 '추정'으로 남기고 sync_fills 가 보정), `/setup` 이 첫 응답을 확인합니다.
-- **성적 구간 시작일**: 수업에서 공지되면 `CLAUDE.md` 의 "성적 구간" 줄에 적어 주세요. 보고서가 전체와 성적 구간을 나눠 봅니다.
+- **성적 구간**: 2026-11-10 시작(100억 원), 11/30 24:00 마감.
 - **macOS/Linux 에서 쓸 때**: 훅이 `python` 으로 실행되게 맞춰져 있습니다. `python` 명령이 없으면
   `.claude/settings.json` 의 `"command": "python"` 두 곳을 `"python3"` 으로 바꾸세요.
 - `tools/backtest_rotation.py` 는 가짜 데이터로 계산이 맞는지만 확인했습니다. **전략이 통하는지는 실제 데이터로 `/backtest rotation` 을 돌려 봐야 압니다.**
