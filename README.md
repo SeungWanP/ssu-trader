@@ -116,6 +116,8 @@ tools/
   make_report.py          최종 보고서·청산 거래·최대 손실 거래 자료 생성 → report/
   check_secrets.py        저장소에 토큰이 남았는지 검사 (커밋 전 훅으로 등록 가능)
 tests/                    훅 테스트 30개 · 엔진 일치 테스트 15개 · 실전 판단 테스트 246개 (네트워크 불필요)
+                          ※ test_rev_sleeve·test_holdings 의 역추세 비중 항목은 11/16 설정(역추세 25%)을 전제로 한다.
+                            11/26 주인 결정으로 역추세가 0% 인 최종 설정·상태에서는 그 항목만 실패로 표시된다 (코드 오류 아님).
 install_schedule.ps1      윈도우 작업 스케줄러 등록 (watchdog · tick · autopilot · review)
 bot/                      이전 키트: 백테스트 엔진, 전략, API 클라이언트, Streamlit 대시보드
 run_tick.sh               사람 없이 /tick 한 번 실행 (cron 용)
