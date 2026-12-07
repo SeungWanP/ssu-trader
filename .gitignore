@@ -11,3 +11,7 @@ state/telegram_outbox.txt
 data/
 state/.ratelimit
 state/.cache_*
+
+# 개인정보(이름·학번·텔레그램 id)가 들어 있어 저장소에 올리지 않음
+state/portfolio.json
+state/telegram_owner.json
